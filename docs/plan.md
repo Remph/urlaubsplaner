@@ -363,7 +363,7 @@ folder); the logic is `:core.widget.WidgetStatus` (unit-tested), the rest is `:a
   opens the Einstellungen tab, every other tap the Übersicht. `MainActivity` is `singleTask` and
   takes the tab as the intent action (`TabRequest`), at a real start and in `onNewIntent`.
 - Set up per widget (`WidgetConfigActivity`, when placed, and by long press from Android 12):
-  background transparency 0 to 100 % in steps of 5 (default 0, solid) and colours Wie das Telefon
+  background transparency 0 to 100 % in steps of 5 (default 0, solid; the slider's ends read "Deckend" and "Durchsichtig") and colours Wie das Telefon
   (default), Hell, Dunkel. Stored in Glance's preferences per widget (`WidgetStyle`); a new
   option is a new key with a default.
 - Colours follow the phone's light/dark mode, not "Darstellung" in the app: wallpaper colours on
