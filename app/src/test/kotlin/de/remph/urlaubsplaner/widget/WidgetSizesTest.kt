@@ -92,6 +92,14 @@ class WidgetSizesTest {
             if (cut || outside || bottom <= 0) "'${it.text}' cut=$cut outside=$outside" else null
         }
 
+    /** Texts that end in an ellipsis: cut at the side, the way "Anspruch" was at the largest font. */
+    private fun ellipsized(host: View): List<String> =
+        texts(host).mapNotNull {
+            val layout = it.layout ?: return@mapNotNull null
+            val cut = (0 until layout.lineCount).any { line -> layout.getEllipsisCount(line) > 0 }
+            if (cut) "'${it.text}' is cut at the side" else null
+        }
+
     private fun shown(host: View) = texts(host).map { it.text.toString() }
 
     @Test
@@ -148,5 +156,45 @@ class WidgetSizesTest {
         val host = cell(WidgetLayout.SMALL, 180, 70)
 
         assertTrue("Nächster Urlaub 30.03." in shown(host))
+    }
+
+    private fun assertFiguresAreWhole(
+        width: Int,
+        height: Int,
+    ) {
+        val host = cell(WidgetLayout.BIG, width, height, warned = false)
+
+        assertEquals(emptyList<String>(), clipped(host))
+        assertEquals(
+            emptyList<String>(),
+            ellipsized(host).filter {
+                "Anspruch" in it ||
+                    "Geplant" in it ||
+                    "Genommen" in it
+            },
+        )
+        // Whole or left out, never one of three.
+        val figures = shown(host).filter { it in setOf("Genommen 8", "Geplant 5,5", "Anspruch 26") }
+        assertTrue("$figures", figures.size == 3 || figures.isEmpty())
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi")
+    fun `the figures line is whole at the narrowest wide widget at the normal font`() {
+        assertFiguresAreWhole(250, 150)
+        assertTrue("Anspruch 26" in shown(cell(WidgetLayout.BIG, 250, 150, warned = false)))
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 1.3f)
+    fun `the figures line is whole at a 130 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) assertFiguresAreWhole(width, 200)
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 2f)
+    fun `the figures line is whole at a 200 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) assertFiguresAreWhole(width, 260)
+        assertTrue("Anspruch 26" in shown(cell(WidgetLayout.BIG, 360, 260, warned = false)))
     }
 }
