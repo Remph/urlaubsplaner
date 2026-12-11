@@ -45,13 +45,17 @@ class PlannerViewModelTest {
         return model
     }
 
+    // Also cleared in close(): one left running queries the closed database and the exception
+    // fails whichever test runs next (UncaughtExceptionsBeforeTest).
+    private var withClock = 0
+
     private fun viewModelWith(clock: java.time.Clock) =
         PlannerViewModel(
             fixture.repository,
             lazyOf(fixture.schoolHolidays),
             clock,
             fixture.backupStatus,
-        )
+        ).also { viewModels.put("planner-with-clock-${withClock++}", it) }
 
     /** Room reports from its own threads, so a value arrives a moment after the change. */
     private fun <T : Any> await(
