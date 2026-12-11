@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -71,9 +72,20 @@ class SettingsViewModel(
     private val lastYear: Int get() = currentYear + 1
 
     private val selectedYear = MutableStateFlow(currentYear)
-    private val edits = MutableStateFlow(Edits(currentYear))
-    private val notice = MutableStateFlow<Notice?>(null)
-    private val pendingImport = MutableStateFlow<ImportPlan?>(null)
+
+    // What the user typed, the notice and the import question are ONE flow, because they change
+    // together (a save clears the typed text and shows the notice). As three flows chained with
+    // combine, the notice could reach [state] a moment before the cleared text did.
+    private val local = MutableStateFlow(Local(Edits(currentYear)))
+    private var edits: Edits
+        get() = local.value.edits
+        set(value) = local.update { it.copy(edits = value) }
+    private var notice: Notice?
+        get() = local.value.notice
+        set(value) = local.update { it.copy(notice = value) }
+    private var pendingImport: ImportPlan?
+        get() = local.value.pendingImport
+        set(value) = local.update { it.copy(pendingImport = value) }
     private val settingsLock = Mutex()
 
     /** Null until the stored settings are read, so the page does not flash the first-start view. */
@@ -104,12 +116,12 @@ class SettingsViewModel(
                         markedDays = yearMarks.size,
                     )
                 }
-            }.combine(edits) { base, typed -> base to typed.takeIf { it.year == base.year } }
-            .combine(notice) { (base, edits), notice -> Triple(base, edits, notice) }
+            }.combine(local) { base, local -> base to local }
             // Only to build the state again when the year turns: the arrows depend on it.
             .combine(thisYear) { parts, _ -> parts }
-            .combine(pendingImport) { (base, edits, notice), plan ->
-                buildState(base, edits ?: Edits(base.year), notice, plan)
+            .map { (base, local) ->
+                val typed = local.edits.takeIf { it.year == base.year } ?: Edits(base.year)
+                buildState(base, typed, local.notice, local.pendingImport)
             }.combine(backupStatus.state) { ui, status -> ui.copy(lastBackup = status.lastBackup) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -276,16 +288,17 @@ class SettingsViewModel(
     }
 
     private fun edit(change: (Edits) -> Edits) =
-        edits.update { current ->
-            val own = if (current.year == selectedYear.value) current else Edits(selectedYear.value)
-            change(own)
+        local.update { current ->
+            val typed = current.edits
+            val own = if (typed.year == selectedYear.value) typed else Edits(selectedYear.value)
+            current.copy(edits = change(own))
         }
 
     fun saveEntitlement() {
         val current = state.value ?: return
         if (!current.form.canSave) return
         val form = current.form
-        val edits = edits.value.takeIf { it.year == current.year } ?: Edits(current.year)
+        val edits = edits.takeIf { it.year == current.year } ?: Edits(current.year)
         val days = edits.days?.let { AmountText.parseDays(it) } ?: form.base?.days ?: return
         val carryOver =
             edits.carryOver?.let {
@@ -315,8 +328,10 @@ class SettingsViewModel(
                         it.form.base == YearForm.Base(days, carryOver, expiry, expiryYears)
                 }
             }
-            this@SettingsViewModel.edits.value = Edits(current.year)
-            notice.value = Notice.EntitlementSaved
+            // Both at once, see [local].
+            local.update {
+                it.copy(edits = Edits(current.year), notice = Notice.EntitlementSaved)
+            }
         }
     }
 
@@ -328,7 +343,7 @@ class SettingsViewModel(
         if (year !in firstYear..lastYear) return
         viewModelScope.launch {
             repository.clearMarks(year)
-            notice.value = Notice.YearCleared(year)
+            notice = Notice.YearCleared(year)
         }
     }
 
@@ -349,7 +364,7 @@ class SettingsViewModel(
         language: IcsLanguage,
     ) {
         viewModelScope.launch {
-            notice.value =
+            notice =
                 try {
                     calendar.save(uri, language)
                     Notice.CalendarSaved
@@ -366,7 +381,7 @@ class SettingsViewModel(
             try {
                 calendar.openUri(language)?.let { openRequests.send(it) }
             } catch (_: IOException) {
-                notice.value = Notice.ExportFailed
+                notice = Notice.ExportFailed
             }
         }
     }
@@ -377,7 +392,7 @@ class SettingsViewModel(
 
     fun export(uri: Uri) {
         viewModelScope.launch {
-            notice.value =
+            notice =
                 try {
                     val today = LocalDate.now(clock)
                     store.write(uri, repository.readAll(), today)
@@ -402,43 +417,44 @@ class SettingsViewModel(
                 try {
                     store.read(uri)
                 } catch (e: BackupException) {
-                    notice.value = e.toNotice()
+                    notice = e.toNotice()
                     return@launch
                 } catch (_: IOException) {
-                    notice.value = Notice.ImportUnreadable
+                    notice = Notice.ImportUnreadable
                     return@launch
                 } catch (_: SecurityException) {
-                    notice.value = Notice.ImportUnreadable
+                    notice = Notice.ImportUnreadable
                     return@launch
                 }
             val current = repository.readAll()
             if (current.isEmpty) {
                 repository.replaceAll(data)
                 onDataReplaced()
-                notice.value = Notice.Imported
+                notice = Notice.Imported
             } else {
-                pendingImport.value = ImportPlan(current.summary(), data.summary(), data)
+                pendingImport = ImportPlan(current.summary(), data.summary(), data)
             }
         }
     }
 
     fun confirmImport() {
-        val plan = pendingImport.value ?: return
-        pendingImport.value = null
+        val plan = pendingImport ?: return
+        pendingImport = null
         viewModelScope.launch {
             repository.replaceAll(plan.data)
             onDataReplaced()
-            edits.value = Edits(selectedYear.value)
-            notice.value = Notice.Imported
+            local.update {
+                it.copy(edits = Edits(selectedYear.value), notice = Notice.Imported)
+            }
         }
     }
 
     fun cancelImport() {
-        pendingImport.value = null
+        pendingImport = null
     }
 
     fun dismissNotice() {
-        notice.value = null
+        notice = null
     }
 
     private fun BackupException.toNotice(): Notice =
@@ -459,6 +475,13 @@ class SettingsViewModel(
         val entitlement: YearEntitlement?,
         val isSuggestion: Boolean,
         val markedDays: Int,
+    )
+
+    /** The parts of the page that the user's actions change, see [local]. */
+    private data class Local(
+        val edits: Edits,
+        val notice: Notice? = null,
+        val pendingImport: ImportPlan? = null,
     )
 
     /** What the user has typed for [year] and not saved; null means the field is untouched. */
