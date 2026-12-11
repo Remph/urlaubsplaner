@@ -249,7 +249,7 @@ and PR C (Brückentage).
   `SettingsViewModel` as before, only split up; this also fixed the missing space between the
   weekday chips. "Wie das Telefon" is now "Systemsprache" / "System language".
 - Darstellung (`appearance/`): Wie das System / Hell / Dunkel, a switch for pure black (OLED, only
-  has an effect in the dark theme) and a switch for system colours (Material You, Android 12 and
+  has an effect in the dark theme: greyed out with Hell, and with Wie das System on a light phone) and a switch for system colours (Material You, Android 12 and
   up, on by default; off or on Android 11 the app's own teal and gold colours). Kept in
   SharedPreferences (`AppearanceStore`), not in the database and not in the backup file, like the
   language. The light/dark choice goes through `AppCompatDelegate.setDefaultNightMode`, re-applied
