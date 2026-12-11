@@ -209,4 +209,19 @@ class LargeFontTest {
     @Config(qualifiers = "de-w320dp-h568dp-xxhdpi")
     fun `the bottom bar labels keep room to the tab edges on a small screen at 200 percent`() =
         assertBottomBarLabelsHaveRoom(320f, 2f)
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h800dp-xxhdpi")
+    fun `the bottom bar labels keep room to the tab edges at a 150 percent font`() =
+        assertBottomBarLabelsHaveRoom(360f, 1.5f)
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h568dp-xxhdpi")
+    fun `the bottom bar labels keep room to the tab edges on a small screen at 130 percent`() =
+        assertBottomBarLabelsHaveRoom(320f, 1.3f)
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h568dp-xxhdpi")
+    fun `the bottom bar labels keep room to the tab edges on a small screen at 150 percent`() =
+        assertBottomBarLabelsHaveRoom(320f, 1.5f)
 }
