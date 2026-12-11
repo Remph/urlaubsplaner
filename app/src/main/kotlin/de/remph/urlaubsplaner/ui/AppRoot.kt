@@ -5,6 +5,7 @@ package de.remph.urlaubsplaner.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -49,6 +51,8 @@ import de.remph.urlaubsplaner.settings.SettingsPage
 import de.remph.urlaubsplaner.settings.SettingsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+
+private val LABEL_SIDE_PADDING = 6.dp
 
 /** The three tabs along the bottom (the maintainer, 2026-10-25). */
 enum class Tab(
@@ -152,8 +156,16 @@ fun AppRoot(
                             },
                         icon = { Icon(entry.icon, contentDescription = null) },
                         // One line, shrunk when it does not fit: at a large system font
-                        // "Einstellungen" broke in the middle of the word.
-                        label = { Text(label, maxLines = 1, autoSize = labelAutoSize()) },
+                        // "Einstellungen" broke in the middle of the word. The padding keeps the
+                        // shrunk word off the edges of its tab (1.0.1 screen check, item 33).
+                        label = {
+                            Text(
+                                label,
+                                maxLines = 1,
+                                autoSize = labelAutoSize(),
+                                modifier = Modifier.padding(horizontal = LABEL_SIDE_PADDING),
+                            )
+                        },
                     )
                 }
             }

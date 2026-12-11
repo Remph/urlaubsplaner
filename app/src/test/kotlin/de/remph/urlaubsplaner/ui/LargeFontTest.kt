@@ -8,10 +8,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.remph.urlaubsplaner.appearance.AppearanceStore
@@ -24,6 +27,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -164,4 +168,60 @@ class LargeFontTest {
 
         assertEquals(1, lineCount("Einstellungen"))
     }
+
+    /** Parked item 33 (1.0.1 screen check): the shrunk label ran from edge to edge of its tab. */
+    private fun assertBottomBarLabelsHaveRoom(
+        screenWidth: Float,
+        fontScale: Float,
+    ) {
+        fixture.fill()
+        app(fontScale)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Einstellungen").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val tab = screenWidth / 3
+        listOf("Übersicht", "Kalender", "Einstellungen").forEachIndexed { index, label ->
+            val bounds =
+                compose
+                    .onNodeWithText(
+                        label,
+                        useUnmergedTree = true,
+                    ).getUnclippedBoundsInRoot()
+            val room = 4.dp
+            assertTrue(
+                "$label touches the left side: $bounds",
+                bounds.left.value >= (tab * index) + room.value,
+            )
+            assertTrue(
+                "$label touches the right side: $bounds",
+                bounds.right.value <= (tab * (index + 1)) - room.value,
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h800dp-xxhdpi")
+    fun `the bottom bar labels keep room to the tab edges at a 200 percent font`() =
+        assertBottomBarLabelsHaveRoom(360f, 2f)
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h568dp-xxhdpi")
+    fun `the bottom bar labels keep room to the tab edges on a small screen at 200 percent`() =
+        assertBottomBarLabelsHaveRoom(320f, 2f)
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h800dp-xxhdpi")
+    fun `the bottom bar labels keep room to the tab edges at a 150 percent font`() =
+        assertBottomBarLabelsHaveRoom(360f, 1.5f)
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h568dp-xxhdpi")
+    fun `the bottom bar labels keep room to the tab edges on a small screen at 130 percent`() =
+        assertBottomBarLabelsHaveRoom(320f, 1.3f)
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h568dp-xxhdpi")
+    fun `the bottom bar labels keep room to the tab edges on a small screen at 150 percent`() =
+        assertBottomBarLabelsHaveRoom(320f, 1.5f)
 }
