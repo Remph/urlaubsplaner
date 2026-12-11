@@ -34,6 +34,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -85,6 +86,10 @@ class SettingsScreenTest {
     private lateinit var appearance: AppearanceStore
     private lateinit var backupStatus: BackupStatusStore
 
+    // Cleared before the database closes: a ViewModel left running queries the closed database
+    // and the exception fails whichever test runs next in the same JVM (UncaughtExceptionsBeforeTest).
+    private val viewModels = ViewModelStore()
+
     @Before
     fun open() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -101,13 +106,17 @@ class SettingsScreenTest {
                 clock,
                 backupStatus,
             )
+        viewModels.put("settings", viewModel)
         val preferences = context.getSharedPreferences("appearance-test", Context.MODE_PRIVATE)
         preferences.edit().clear().commit()
         appearance = AppearanceStore(preferences)
     }
 
     @After
-    fun close() = database.close()
+    fun close() {
+        viewModels.clear()
+        database.close()
+    }
 
     private fun show(title: String) {
         compose.setContent {

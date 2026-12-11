@@ -4,6 +4,7 @@
 package de.remph.urlaubsplaner.planner
 
 import android.content.Context
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -13,9 +14,13 @@ import de.remph.urlaubsplaner.core.balance.YearEntitlement
 import de.remph.urlaubsplaner.core.holidays.Bundesland
 import de.remph.urlaubsplaner.core.schoolholidays.SchoolHolidayData
 import de.remph.urlaubsplaner.core.settings.UserSettings
+import de.remph.urlaubsplaner.data.BackupFileStore
 import de.remph.urlaubsplaner.data.BackupStatusStore
+import de.remph.urlaubsplaner.data.CalendarFileStore
 import de.remph.urlaubsplaner.data.UrlaubsplanerDatabase
 import de.remph.urlaubsplaner.data.UserDataRepository
+import de.remph.urlaubsplaner.settings.CalendarExporter
+import de.remph.urlaubsplaner.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -71,7 +76,8 @@ class PlannerFixture(
 
     // Every view model is cleared in close(), before the database goes: one that is left running
     // queries the closed database when Room's invalidation tracker fires, and the exception then
-    // fails whichever test runs next in the same JVM.
+    // fails whichever test runs next in the same JVM (UncaughtExceptionsBeforeTest). Make them
+    // with viewModel() and settingsViewModel(), never with the constructor.
     private val viewModels = ViewModelStore()
 
     /** Fresh preferences per fixture: the app's own would carry the date of one test into the next. */
@@ -83,9 +89,23 @@ class PlannerFixture(
         )
 
     fun viewModel() =
-        PlannerViewModel(repository, lazyOf(schoolHolidays), clock, backupStatus).also {
-            viewModels.put("planner${viewModels.keys().size}", it)
-        }
+        PlannerViewModel(repository, lazyOf(schoolHolidays), clock, backupStatus).also(::keep)
+
+    /** The settings page's view model on this database, cleared in [close] like the others. */
+    fun settingsViewModel(): SettingsViewModel {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        return SettingsViewModel(
+            repository,
+            BackupFileStore(context.contentResolver, context.packageName),
+            CalendarExporter(repository, CalendarFileStore(context), clock),
+            clock,
+            backupStatus,
+        ).also(::keep)
+    }
+
+    private fun keep(viewModel: ViewModel) {
+        viewModels.put("view-model-${viewModels.keys().size}", viewModel)
+    }
 
     /** Nordrhein-Westfalen, 30 days and 10 carried over until 31 March 2027, a few marks. */
     fun fill() =

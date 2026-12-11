@@ -28,13 +28,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.remph.urlaubsplaner.appearance.AppearanceStore
 import de.remph.urlaubsplaner.core.balance.DayMark
 import de.remph.urlaubsplaner.core.balance.MarkedDays
-import de.remph.urlaubsplaner.data.BackupFileStore
-import de.remph.urlaubsplaner.data.CalendarFileStore
 import de.remph.urlaubsplaner.planner.CalendarMode
 import de.remph.urlaubsplaner.planner.CalendarShortcut
 import de.remph.urlaubsplaner.planner.PlannerFixture
 import de.remph.urlaubsplaner.planner.PlannerViewModel
-import de.remph.urlaubsplaner.settings.CalendarExporter
 import de.remph.urlaubsplaner.settings.SettingsViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -69,14 +66,7 @@ class AppRootTest {
     fun open() {
         fixture = PlannerFixture()
         val context = ApplicationProvider.getApplicationContext<Context>()
-        settings =
-            SettingsViewModel(
-                fixture.repository,
-                BackupFileStore(context.contentResolver, context.packageName),
-                CalendarExporter(fixture.repository, CalendarFileStore(context), fixture.clock),
-                fixture.clock,
-                fixture.backupStatus,
-            )
+        settings = fixture.settingsViewModel()
         val appearance = AppearanceStore(context.getSharedPreferences("app-root-test", 0))
         planner = fixture.viewModel()
         compose.setContent { key(screen) { AppRoot(settings, planner, appearance, request) } }
