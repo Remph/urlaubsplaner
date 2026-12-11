@@ -347,7 +347,8 @@ folder); the logic is `:core.widget.WidgetStatus` (unit-tested), the rest is `:a
   way the phone is held, because the app's own render (`WidgetRenderer`) gets no size from Glance. Small shows the days left and one line ("Nächster Urlaub 14.04."); big adds
   the next trip as a range with its cost and "Genommen, Geplant, Anspruch" (Anspruch = entitlement
   plus Resturlaub), which the warning "3 Tage Resturlaub verfallen am 31.03." replaces while
-  Resturlaub is about to expire (same rule as the overview card). Overbooked shows a negative
+  Resturlaub is about to expire (same rule as the overview card). The figures line shrinks in sp so that all three
+  fit next to each other (`figuresSize`), and is left out when that would be under 10 dp on the screen. Overbooked shows a negative
   number in the error colour. Receivers: `UrlaubsplanerWidgetReceiver` (small; the name stays, so
   a widget placed before the split keeps working and shows the small layout) and
   `UrlaubsplanerBigWidgetReceiver`; both share one setup screen, which finds the kind of widget by
