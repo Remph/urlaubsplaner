@@ -338,6 +338,8 @@
     <string name="widget_setup_title">Widget einrichten</string>
     <string name="widget_transparency">Transparenz des Hintergrunds</string>
     <string name="widget_percent">%1$d %%</string>
+    <string name="widget_transparency_solid">Deckend</string>
+    <string name="widget_transparency_clear">Durchsichtig</string>
     <string name="widget_colors">Farben des Widgets</string>
     <string name="widget_colors_phone">Wie das Telefon</string>
     <string name="widget_setup_done">Fertig</string>

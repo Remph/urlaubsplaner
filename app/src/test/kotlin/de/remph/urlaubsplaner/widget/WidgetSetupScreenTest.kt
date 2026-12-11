@@ -58,6 +58,25 @@ class WidgetSetupScreenTest {
 
     @Test
     @Config(qualifiers = "de")
+    fun `the ends of the transparency slider are named`() {
+        show()
+
+        // 0 % at the left is the solid default: the ends say so.
+        compose.onNodeWithText("Deckend").assertIsDisplayed()
+        compose.onNodeWithText("Durchsichtig").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `the ends of the transparency slider are named in English`() {
+        show()
+
+        compose.onNodeWithText("Solid").assertIsDisplayed()
+        compose.onNodeWithText("See-through").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
     fun `choosing a colour changes the style`() {
         show()
 
