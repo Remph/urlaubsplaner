@@ -57,6 +57,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -671,6 +672,35 @@ class SettingsScreenTest {
         assertTrue(appearance.state.value.oled)
         compose.onNodeWithText("Dunkel").performClick()
         compose.onNodeWithText("Reines Schwarz").assertIsEnabled().assertIsOn()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `pure black is greyed out with System on a light phone`() {
+        show("Einstellungen")
+        chooseLand(Bundesland.NORDRHEIN_WESTFALEN, "Nordrhein-Westfalen")
+        openRow("Darstellung")
+
+        assertEquals(ThemeMode.SYSTEM, appearance.state.value.mode)
+        compose.onNodeWithText("Reines Schwarz").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    @Config(qualifiers = "de-night")
+    fun `pure black can be switched with System on a dark phone`() {
+        show("Einstellungen")
+        chooseLand(Bundesland.NORDRHEIN_WESTFALEN, "Nordrhein-Westfalen")
+        openRow("Darstellung")
+
+        compose.onNodeWithText("Reines Schwarz").performScrollTo().assertIsEnabled()
+    }
+
+    @Test
+    fun `pure black is available when the app is dark`() {
+        assertTrue(pureBlackAvailable(ThemeMode.DARK, systemDark = false))
+        assertTrue(pureBlackAvailable(ThemeMode.SYSTEM, systemDark = true))
+        assertFalse(pureBlackAvailable(ThemeMode.SYSTEM, systemDark = false))
+        assertFalse(pureBlackAvailable(ThemeMode.LIGHT, systemDark = true))
     }
 
     @Test
