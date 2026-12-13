@@ -58,9 +58,10 @@ in the cloud container on 2026-10-25, except the instrumented tests:
   `:core` is plain JVM, so lint does not see these). It reads `api-versions.xml` from the Android SDK
   (`ANDROID_HOME` or `sdk.dir`) and is skipped with `-PcoreOnly`; prefer Kotlin stdlib over newer `java.*` calls.
 - `./gradlew spotlessApply`: fix formatting (ktlint through Spotless).
-- In the cloud add `-ProbolectricRepoUrl=https://maven-central.storage-download.googleapis.com/maven2`
-  to any command that runs `:app` tests (`test`, `:app:testDebugUnitTest`): Robolectric downloads
-  its Android image from Maven Central, which answers 429 there. Not needed on the maintainer's PC.
+- Robolectric's Android images (`android-all-instrumented`) are Gradle dependencies pinned in
+  `gradle/libs.versions.toml` and the tests run Robolectric offline (`app/build.gradle.kts`), so
+  no test downloads at runtime and no mirror flag is needed anywhere. When Robolectric is bumped,
+  bump those image versions with it.
 - `./gradlew :core:test --tests '*SomeTest'`: one class while working. Name the module: plain
   `test --tests` fails in a module that has no matching test.
 - `./gradlew -PcoreOnly :core:test`: only the rules module, no Android SDK needed.

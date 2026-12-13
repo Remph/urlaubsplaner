@@ -36,7 +36,7 @@ Fixes that ship as 0.9.x (the "Patch" section of the parked list) branch from `m
 git fetch origin main release/0.10.0
 git checkout -b feature/0-10-sync-main-<n> origin/release/0.10.0
 git merge origin/main        # a merge commit, never a rebase
-./gradlew lint test assembleDebug spotlessCheck   # plus -ProbolectricRepoUrl=... in the cloud
+./gradlew lint test assembleDebug spotlessCheck
 git push -u origin feature/0-10-sync-main-<n>
 ```
 

@@ -37,7 +37,6 @@ place, so it is the one used here. Both can be installed side by side.
    ```
 
    It must end with `BUILD SUCCESSFUL` (first run a few minutes, later runs under a minute).
-   Do not add `-ProbolectricRepoUrl`: that is only for the cloud.
 
 ## Windows specifics
 
