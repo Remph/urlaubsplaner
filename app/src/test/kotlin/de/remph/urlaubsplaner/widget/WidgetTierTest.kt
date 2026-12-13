@@ -85,4 +85,23 @@ class WidgetTierTest {
         assertFalse(showYear(size(250, 110), 1.3f))
         assertTrue(showYear(size(320, 150), 1.3f))
     }
+
+    private val figures = listOf("Genommen 8", "Geplant 5,5", "Anspruch 26")
+
+    @Test
+    fun `the figures keep their size when they fit side by side`() {
+        assertEquals(12f, figuresSize(size(360, 200), 1f, 16.dp, figures)!!.value, 0f)
+        assertEquals(12f, figuresSize(DpSize.Zero, 2f, 16.dp, figures)!!.value, 0f)
+    }
+
+    @Test
+    fun `the figures shrink so that they fit and drop out when that would be too small`() {
+        val narrow = figuresSize(size(250, 150), 1f, 16.dp, figures)!!
+        assertTrue(narrow.value < 12f)
+        // On a cell this narrow at 200 % the line would be under 10 dp on the screen.
+        assertEquals(null, figuresSize(size(200, 260), 2f, 16.dp, figures))
+        // The size on the screen does not fall under the floor when there is a size at all.
+        val large = figuresSize(size(360, 260), 2f, 16.dp, figures)!!
+        assertTrue(large.value * 2f >= 10f)
+    }
 }

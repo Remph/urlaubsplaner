@@ -4,6 +4,7 @@
 package de.remph.urlaubsplaner.settings
 
 import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -52,9 +53,9 @@ fun AppearancePage(
             support = stringResource(R.string.theme_oled_support),
             checked = appearance.oled,
             onChange = { on -> store.update { it.copy(oled = on) } },
-            // "Im dunklen Modus": with Hell there is nothing to turn black. The value is kept,
-            // so choosing Dunkel again brings the black back.
-            enabled = appearance.mode != ThemeMode.LIGHT,
+            // "Im dunklen Modus": with Hell, or with System on a light phone, there is nothing to
+            // turn black. The value is kept, so the black comes back when the app turns dark.
+            enabled = pureBlackAvailable(appearance.mode, isSystemInDarkTheme()),
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             SwitchRow(
@@ -66,3 +67,17 @@ fun AppearancePage(
         }
     }
 }
+
+/**
+ * Whether the app is dark right now, so the pure black switch has something to act on. With
+ * "System" it depends on the phone (maintainer, 2026-12-11: grey it out on a light phone too).
+ */
+internal fun pureBlackAvailable(
+    mode: ThemeMode,
+    systemDark: Boolean,
+): Boolean =
+    when (mode) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.SYSTEM -> systemDark
+    }

@@ -25,10 +25,12 @@ import de.remph.urlaubsplaner.data.CalendarFileStore
 import de.remph.urlaubsplaner.data.TestDocuments
 import de.remph.urlaubsplaner.data.UrlaubsplanerDatabase
 import de.remph.urlaubsplaner.data.UserDataRepository
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
@@ -49,6 +51,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.MonthDay
 import java.time.ZoneOffset
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** The settings page's logic against a real in-memory database, on the JVM through Robolectric. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -199,6 +202,35 @@ class SettingsViewModelTest {
         assertEquals(VacationDays.of(28.5), state.form.base?.days)
         assertNull(state.form.typedDays)
         assertFalse(state.form.canSave)
+    }
+
+    @Test
+    fun `the saved notice never comes with the typed text still in the form`() {
+        val vm = viewModel()
+        vm.land()
+        // Every state the page could draw, from before the first edit to after the notice.
+        val seen = CopyOnWriteArrayList<SettingsUiState>()
+        val collecting =
+            CoroutineScope(Dispatchers.Unconfined).launch {
+                vm.state.filterNotNull().collect { seen.add(it) }
+            }
+        vm.editDays("28,5")
+        vm.await { it.form.typedDays == "28,5" && it.form.canSave }
+        vm.saveEntitlement()
+        vm.await { it.notice == Notice.EntitlementSaved }
+        // Let the collector see the settled state too, then look at all of them.
+        vm.await { it.notice == Notice.EntitlementSaved && it.form.typedDays == null }
+        collecting.cancel()
+
+        val inconsistent =
+            seen.filter {
+                it.notice == Notice.EntitlementSaved &&
+                    it.form.typedDays != null
+            }
+        assertTrue(
+            "states with the notice and the typed text: $inconsistent",
+            inconsistent.isEmpty(),
+        )
     }
 
     @Test

@@ -124,3 +124,33 @@ internal fun showYear(
 }
 
 private const val YEAR_LINE_DP = 85f
+
+/**
+ * The size of the line "Genommen 8, Geplant 5,5, Anspruch 26" under the number: 12 sp when the
+ * three figures fit side by side, smaller when they would not (at a 200 % font the last one,
+ * "Anspruch", was cut off; parked 32), or null when even that would be too small to read, so the
+ * line is left out and the number and the trip keep the widget. A larger font scale makes the same
+ * sp bigger, so the sp goes down by it; what counts is the size on the screen.
+ */
+internal fun figuresSize(
+    size: DpSize,
+    fontScale: Float,
+    horizontalPadding: Dp,
+    figures: List<String>,
+): TextUnit? {
+    if (!size.known() || figures.isEmpty()) return FIGURES_SP.sp
+    val scale = textScale(fontScale)
+    val gaps = FIGURES_GAP_DP * (figures.size - 1)
+    val room = size.width.value - 2 * horizontalPadding.value - gaps
+    // A letter is about 0.52 em wide (measured with the renderer); 0.58 leaves a margin.
+    val wanted = figures.sumOf { it.length } * FIGURES_SP * FIGURE_EM * scale
+    val sp = FIGURES_SP * minOf(1f, room / wanted)
+    return if (sp * scale >= FIGURES_MIN_DP) sp.sp else null
+}
+
+internal const val FIGURES_SP = 12f
+internal const val FIGURES_GAP_DP = 12f
+private const val FIGURE_EM = 0.58f
+
+/** The smallest the line gets on the screen, in dp: about the 9 sp floor of the labels, with air. */
+private const val FIGURES_MIN_DP = 10f

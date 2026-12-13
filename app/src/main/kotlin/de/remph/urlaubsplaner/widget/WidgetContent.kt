@@ -94,6 +94,7 @@ fun WidgetContent(
                     tier,
                     showYear(size, fontScale),
                     tier != WideTier.MINIMAL || showTripCost(size, fontScale),
+                    figuresSize(size, fontScale, padding.first, model.figures),
                 )
             }
 
@@ -186,6 +187,7 @@ private fun WideStatus(
     tier: WideTier,
     showYear: Boolean,
     showCost: Boolean,
+    figuresSize: androidx.compose.ui.unit.TextUnit?,
 ) {
     Column(
         modifier = GlanceModifier.fillMaxWidth(),
@@ -260,14 +262,23 @@ private fun WideStatus(
                             .padding(horizontal = 8.dp, vertical = if (compact) 2.dp else 4.dp),
                 )
             } else {
-                Row(modifier = GlanceModifier.fillMaxWidth()) {
-                    for (figure in model.figures) {
-                        Text(
-                            figure,
-                            style = textStyle(palette, 12.sp) { it.muted },
-                            maxLines = 1,
-                            modifier = GlanceModifier.padding(end = 12.dp),
-                        )
+                // No line at all when the three figures would be too small to read next to each
+                // other; "Anspruch" used to be cut off at the largest font.
+                if (figuresSize != null) {
+                    Row(modifier = GlanceModifier.fillMaxWidth()) {
+                        for ((index, figure) in model.figures.withIndex()) {
+                            Text(
+                                figure,
+                                style = textStyle(palette, figuresSize) { it.muted },
+                                maxLines = 1,
+                                modifier =
+                                    if (index < model.figures.lastIndex) {
+                                        GlanceModifier.padding(end = FIGURES_GAP_DP.dp)
+                                    } else {
+                                        GlanceModifier
+                                    },
+                            )
+                        }
                     }
                 }
             }

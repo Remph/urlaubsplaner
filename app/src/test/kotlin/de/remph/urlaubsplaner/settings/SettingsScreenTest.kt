@@ -34,6 +34,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -57,6 +58,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -84,6 +86,10 @@ class SettingsScreenTest {
     private lateinit var appearance: AppearanceStore
     private lateinit var backupStatus: BackupStatusStore
 
+    // Cleared before the database closes: a ViewModel left running queries the closed database
+    // and the exception fails whichever test runs next in the same JVM (UncaughtExceptionsBeforeTest).
+    private val viewModels = ViewModelStore()
+
     @Before
     fun open() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -100,13 +106,17 @@ class SettingsScreenTest {
                 clock,
                 backupStatus,
             )
+        viewModels.put("settings", viewModel)
         val preferences = context.getSharedPreferences("appearance-test", Context.MODE_PRIVATE)
         preferences.edit().clear().commit()
         appearance = AppearanceStore(preferences)
     }
 
     @After
-    fun close() = database.close()
+    fun close() {
+        viewModels.clear()
+        database.close()
+    }
 
     private fun show(title: String) {
         compose.setContent {
@@ -671,6 +681,35 @@ class SettingsScreenTest {
         assertTrue(appearance.state.value.oled)
         compose.onNodeWithText("Dunkel").performClick()
         compose.onNodeWithText("Reines Schwarz").assertIsEnabled().assertIsOn()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `pure black is greyed out with System on a light phone`() {
+        show("Einstellungen")
+        chooseLand(Bundesland.NORDRHEIN_WESTFALEN, "Nordrhein-Westfalen")
+        openRow("Darstellung")
+
+        assertEquals(ThemeMode.SYSTEM, appearance.state.value.mode)
+        compose.onNodeWithText("Reines Schwarz").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    @Config(qualifiers = "de-night")
+    fun `pure black can be switched with System on a dark phone`() {
+        show("Einstellungen")
+        chooseLand(Bundesland.NORDRHEIN_WESTFALEN, "Nordrhein-Westfalen")
+        openRow("Darstellung")
+
+        compose.onNodeWithText("Reines Schwarz").performScrollTo().assertIsEnabled()
+    }
+
+    @Test
+    fun `pure black is available when the app is dark`() {
+        assertTrue(pureBlackAvailable(ThemeMode.DARK, systemDark = false))
+        assertTrue(pureBlackAvailable(ThemeMode.SYSTEM, systemDark = true))
+        assertFalse(pureBlackAvailable(ThemeMode.SYSTEM, systemDark = false))
+        assertFalse(pureBlackAvailable(ThemeMode.LIGHT, systemDark = true))
     }
 
     @Test

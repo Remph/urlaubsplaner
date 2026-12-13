@@ -249,7 +249,7 @@ and PR C (Brückentage).
   `SettingsViewModel` as before, only split up; this also fixed the missing space between the
   weekday chips. "Wie das Telefon" is now "Systemsprache" / "System language".
 - Darstellung (`appearance/`): Wie das System / Hell / Dunkel, a switch for pure black (OLED, only
-  has an effect in the dark theme) and a switch for system colours (Material You, Android 12 and
+  has an effect in the dark theme: greyed out with Hell, and with Wie das System on a light phone) and a switch for system colours (Material You, Android 12 and
   up, on by default; off or on Android 11 the app's own teal and gold colours). Kept in
   SharedPreferences (`AppearanceStore`), not in the database and not in the backup file, like the
   language. The light/dark choice goes through `AppCompatDelegate.setDefaultNightMode`, re-applied
@@ -347,7 +347,8 @@ folder); the logic is `:core.widget.WidgetStatus` (unit-tested), the rest is `:a
   way the phone is held, because the app's own render (`WidgetRenderer`) gets no size from Glance. Small shows the days left and one line ("Nächster Urlaub 14.04."); big adds
   the next trip as a range with its cost and "Genommen, Geplant, Anspruch" (Anspruch = entitlement
   plus Resturlaub), which the warning "3 Tage Resturlaub verfallen am 31.03." replaces while
-  Resturlaub is about to expire (same rule as the overview card). Overbooked shows a negative
+  Resturlaub is about to expire (same rule as the overview card). The figures line shrinks in sp so that all three
+  fit next to each other (`figuresSize`), and is left out when that would be under 10 dp on the screen. Overbooked shows a negative
   number in the error colour. Receivers: `UrlaubsplanerWidgetReceiver` (small; the name stays, so
   a widget placed before the split keeps working and shows the small layout) and
   `UrlaubsplanerBigWidgetReceiver`; both share one setup screen, which finds the kind of widget by
@@ -363,7 +364,7 @@ folder); the logic is `:core.widget.WidgetStatus` (unit-tested), the rest is `:a
   opens the Einstellungen tab, every other tap the Übersicht. `MainActivity` is `singleTask` and
   takes the tab as the intent action (`TabRequest`), at a real start and in `onNewIntent`.
 - Set up per widget (`WidgetConfigActivity`, when placed, and by long press from Android 12):
-  background transparency 0 to 100 % in steps of 5 (default 0, solid) and colours Wie das Telefon
+  background transparency 0 to 100 % in steps of 5 (default 0, solid; the slider's ends read "Deckend" and "Durchsichtig") and colours Wie das Telefon
   (default), Hell, Dunkel. Stored in Glance's preferences per widget (`WidgetStyle`); a new
   option is a new key with a default.
 - Colours follow the phone's light/dark mode, not "Darstellung" in the app: wallpaper colours on

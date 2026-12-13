@@ -336,6 +336,8 @@
     <string name="widget_setup_title">Set up widget</string>
     <string name="widget_transparency">Background transparency</string>
     <string name="widget_percent">%1$d %%</string>
+    <string name="widget_transparency_solid">Solid</string>
+    <string name="widget_transparency_clear">See-through</string>
     <string name="widget_colors">Widget colours</string>
     <string name="widget_colors_phone">Like the phone</string>
     <string name="widget_setup_done">Done</string>

@@ -32,26 +32,31 @@ class WidgetSizesTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val renderer = WidgetRenderer()
 
-    private fun model(warned: Boolean) =
-        WidgetModel.Status(
-            number = "31,5",
-            overbooked = false,
-            unit = "Tage übrig",
-            unitWithYear = "Tage übrig 2027",
-            summary = "Nächster Urlaub 30.03.",
-            tripLabel = "Nächster Urlaub",
-            tripWhen = "30. März – 2. April",
-            tripCost = "4 Urlaubstage",
-            figures = listOf("Genommen 8", "Geplant 5,5", "Anspruch 26"),
-            warning = if (warned) "3,5 Tage Resturlaub verfallen am 31.03." else null,
-            warningShort = if (warned) "3,5 Tage verfallen am 31.03." else null,
-        )
+    private val germanFigures = listOf("Genommen 8", "Geplant 5,5", "Anspruch 26")
+
+    private fun model(
+        warned: Boolean,
+        figures: List<String> = germanFigures,
+    ) = WidgetModel.Status(
+        number = "31,5",
+        overbooked = false,
+        unit = "Tage übrig",
+        unitWithYear = "Tage übrig 2027",
+        summary = "Nächster Urlaub 30.03.",
+        tripLabel = "Nächster Urlaub",
+        tripWhen = "30. März – 2. April",
+        tripCost = "4 Urlaubstage",
+        figures = figures,
+        warning = if (warned) "3,5 Tage Resturlaub verfallen am 31.03." else null,
+        warningShort = if (warned) "3,5 Tage verfallen am 31.03." else null,
+    )
 
     private fun cell(
         layout: WidgetLayout,
         width: Int,
         height: Int,
         warned: Boolean = true,
+        figures: List<String> = germanFigures,
     ): View {
         val density = context.resources.displayMetrics.density
         val views =
@@ -59,7 +64,7 @@ class WidgetSizesTest {
                 renderer.render(
                     context,
                     DpSize(width.dp, height.dp),
-                    WidgetSnapshot(model(warned), WidgetStyle()),
+                    WidgetSnapshot(model(warned, figures), WidgetStyle()),
                     layout,
                 )
             }
@@ -90,6 +95,14 @@ class WidgetSizesTest {
             val bottom = IntArray(2).also { place -> it.getLocationInWindow(place) }[1] + it.height
             val outside = it.bottom > host.height || it.right > host.width || it.width == 0
             if (cut || outside || bottom <= 0) "'${it.text}' cut=$cut outside=$outside" else null
+        }
+
+    /** Texts that end in an ellipsis: cut at the side, the way "Anspruch" was at the largest font. */
+    private fun ellipsized(host: View): List<String> =
+        texts(host).mapNotNull {
+            val layout = it.layout ?: return@mapNotNull null
+            val cut = (0 until layout.lineCount).any { line -> layout.getEllipsisCount(line) > 0 }
+            if (cut) "'${it.text}' is cut at the side" else null
         }
 
     private fun shown(host: View) = texts(host).map { it.text.toString() }
@@ -148,5 +161,76 @@ class WidgetSizesTest {
         val host = cell(WidgetLayout.SMALL, 180, 70)
 
         assertTrue("Nächster Urlaub 30.03." in shown(host))
+    }
+
+    private fun assertFiguresAreWhole(
+        width: Int,
+        height: Int,
+        figures: List<String> = germanFigures,
+    ) {
+        val host = cell(WidgetLayout.BIG, width, height, warned = false, figures = figures)
+
+        assertEquals(emptyList<String>(), clipped(host))
+        assertEquals(
+            emptyList<String>(),
+            ellipsized(host).filter { cut -> figures.any { it in cut } },
+        )
+        // Whole or left out, never one of three.
+        val shownFigures = shown(host).filter { it in figures }
+        assertTrue("$shownFigures", shownFigures.size == 3 || shownFigures.isEmpty())
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi")
+    fun `the figures line is whole at the narrowest wide widget at the normal font`() {
+        assertFiguresAreWhole(250, 150)
+        assertTrue("Anspruch 26" in shown(cell(WidgetLayout.BIG, 250, 150, warned = false)))
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 1.3f)
+    fun `the figures line is whole at a 130 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) assertFiguresAreWhole(width, 200)
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 2f)
+    fun `the figures line is whole at a 200 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) assertFiguresAreWhole(width, 260)
+        assertTrue("Anspruch 26" in shown(cell(WidgetLayout.BIG, 360, 260, warned = false)))
+    }
+
+    // Other labels and longer numbers: the width estimate counts characters, not words.
+    private val englishFigures = listOf("Taken 8", "Planned 5.5", "Entitlement 26")
+    private val longFigures = listOf("Genommen 20,5", "Geplant 15,5", "Anspruch 30,5")
+
+    @Test
+    @Config(qualifiers = "en-xxhdpi")
+    fun `the English figures line is whole at the narrowest wide widget`() {
+        assertFiguresAreWhole(250, 150, englishFigures)
+    }
+
+    @Test
+    @Config(qualifiers = "en-xxhdpi", fontScale = 1.3f)
+    fun `the English figures line is whole at a 130 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) assertFiguresAreWhole(width, 200, englishFigures)
+    }
+
+    @Test
+    @Config(qualifiers = "en-xxhdpi", fontScale = 2f)
+    fun `the English figures line is whole at a 200 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) assertFiguresAreWhole(width, 260, englishFigures)
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi")
+    fun `longer numbers keep the figures line whole at the narrowest wide widget`() {
+        assertFiguresAreWhole(250, 150, longFigures)
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 2f)
+    fun `longer numbers keep the figures line whole at a 200 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) assertFiguresAreWhole(width, 260, longFigures)
     }
 }
