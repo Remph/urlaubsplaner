@@ -145,10 +145,10 @@ room {
 }
 
 // Robolectric would download its Android images from Maven Central the first time a test runs,
-// with no retry: one refused request (an HTTP error on GitHub's runner on 2026-12-13, 429 in the
-// cloud container) failed every Robolectric test class. Gradle fetches them instead, with its
-// retries, its cache and the repositories of the root build.gradle.kts, and Robolectric runs
-// offline from the copied files.
+// with no retry: one refused request (429 from Maven Central on GitHub's runner on 2026-12-13 and
+// in the cloud container) failed every Robolectric test class. Gradle fetches them instead, from
+// the mirror in the root build.gradle.kts, with its cache, and Robolectric runs offline from the
+// copied files.
 fun robolectricAndroidImage(
     name: String,
     image: Provider<MinimalExternalModuleDependency>,
