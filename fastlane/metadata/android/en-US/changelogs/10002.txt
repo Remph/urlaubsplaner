@@ -1,0 +1,1 @@
+Improved: at a large font size the widget's figures (Taken, Planned, Entitlement) fit side by side again, and the bottom bar labels no longer touch the edges. The widget transparency slider shows "Solid" and "See-through". "Pure black" is also greyed out with "Same as the system" when the phone is light. Updating from 1.0.1: your data and the backup file stay unchanged.
