@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.concurrent.ConcurrentHashMap
 
 enum class CalendarMode { MONTH, YEAR }
 
@@ -94,7 +95,9 @@ class PlannerViewModel(
             .map<YearView, YearView?> { it }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val yearViews = HashMap<Int, StateFlow<YearView?>>()
+    // Concurrent: the app reads it on the main thread only, but the unit tests' unconfined Main runs the
+    // read-ahead on Room's threads, and two flows for one year left the test reading one nobody collects.
+    private val yearViews = ConcurrentHashMap<Int, StateFlow<YearView?>>()
 
     /**
      * The view of [year] for a calendar page. The pager draws the page next to the one in view
