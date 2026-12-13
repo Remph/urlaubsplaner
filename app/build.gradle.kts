@@ -144,13 +144,44 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
-// Robolectric downloads its Android image from Maven Central on first use. Where Central is
-// not reachable directly (the cloud container), pass a mirror: -ProbolectricRepoUrl=<url>.
-tasks.withType<Test>().configureEach {
-    providers.gradleProperty("robolectricRepoUrl").orNull?.let {
-        systemProperty("robolectric.dependency.repo.url", it)
-        systemProperty("robolectric.dependency.repo.id", "mirror")
+// Robolectric would download its Android images from Maven Central the first time a test runs,
+// with no retry: one refused request (429 from Maven Central on GitHub's runner on 2026-12-13 and
+// in the cloud container) failed every Robolectric test class. Gradle fetches them instead, from
+// the mirror in the root build.gradle.kts, with its cache, and Robolectric runs offline from the
+// copied files.
+fun robolectricAndroidImage(
+    name: String,
+    image: Provider<MinimalExternalModuleDependency>,
+): Configuration =
+    // One configuration per image: they are versions of the same module, and in one configuration
+    // Gradle would keep only the newest.
+    configurations.create(name) {
+        isCanBeConsumed = false
+        isTransitive = false
+        dependencies.addLater(image)
     }
+
+val robolectricAndroidImages =
+    listOf(
+        robolectricAndroidImage("robolectricAndroid32", libs.robolectric.android32),
+        robolectricAndroidImage("robolectricAndroid34", libs.robolectric.android34),
+        robolectricAndroidImage("robolectricAndroid35", libs.robolectric.android35),
+    )
+
+val copyRobolectricAndroid by tasks.registering(Sync::class) {
+    from(robolectricAndroidImages)
+    into(layout.buildDirectory.dir("robolectric-android"))
+}
+
+tasks.withType<Test>().configureEach {
+    val imageDir = copyRobolectricAndroid.map { it.destinationDir.absolutePath }
+    inputs.files(copyRobolectricAndroid).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    systemProperty("robolectric.offline", "true")
+    jvmArgumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf("-Drobolectric.dependency.dir=${imageDir.get()}")
+        },
+    )
 }
 
 dependencies {

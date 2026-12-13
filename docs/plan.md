@@ -143,9 +143,9 @@ Storage (M2, first piece): Room in `:app`, package `de.remph.urlaubsplaner.data`
 - Schemas go to `app/schemas/` (committed). `UrlaubsplanerDatabase.MIGRATIONS` has one entry per
   version step and a test fails if one is missing. No destructive fallback: it is the user's data.
 - Tests run on the JVM with Robolectric (JUnit 4 in `:app`, Jupiter stays in `:core`). Robolectric
-  uses Android 15 (`robolectric.properties`). In the cloud pass
-  `-ProbolectricRepoUrl=https://maven-central.storage-download.googleapis.com/maven2`, because it
-  downloads its Android image from Maven Central, which answers 429 there.
+  uses Android 15 (`robolectric.properties`). Its Android images are Gradle dependencies and the
+  tests run Robolectric offline (`app/build.gradle.kts`): its own runtime download from Maven
+  Central has no retry and failed the GitHub check on 2026-12-13 (and answers 429 in the cloud).
 - The schema directory is a `debug` asset directory because Robolectric reads assets from the
   debug build; the release APK does not contain the schemas.
 - Not built: screens, a place that creates the database

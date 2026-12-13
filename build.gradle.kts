@@ -9,6 +9,18 @@ plugins {
 allprojects {
     repositories {
         google()
+        // Robolectric's Android images (about 150 MB each, app/build.gradle.kts) come from Google's
+        // mirror of Maven Central: Maven Central answered 429 Too Many Requests for them on
+        // GitHub's runners on 2026-12-13, both to Robolectric and to Gradle. Only these come from
+        // the mirror; everything else stays on Maven Central.
+        exclusiveContent {
+            forRepository {
+                maven("https://maven-central.storage-download.googleapis.com/maven2") {
+                    name = "MavenCentralGoogleMirror"
+                }
+            }
+            filter { includeModule("org.robolectric", "android-all-instrumented") }
+        }
         mavenCentral()
     }
 }
