@@ -207,7 +207,7 @@ private fun Status(
         )
     }
 
-    // The very bottom, the quietest place (the maintainer's choice, 2026-11-10).
+    // The very bottom, the quietest place.
     BackupHintLine(viewModel, onOpenBackup, Modifier.riseIn(intro, 6))
 
     // Found once when the sheet opens: once its days are marked the bridge leaves the list, and the
@@ -227,8 +227,7 @@ private fun Status(
  * "Remove animations" makes the whole intro jump to the end.
  *
  * A lambda, read only where the intro is drawn (the panels' layers and the counting numbers):
- * reading the value here made the whole overview compose again in every frame of the intro
- * (performance and feel review, 2026-10-31).
+ * reading the value here made the whole overview compose again in every frame of the intro.
  */
 @Composable
 private fun rememberIntro(viewModel: PlannerViewModel): () -> Float {

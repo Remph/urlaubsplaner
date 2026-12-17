@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 /**
  * Closes a bottom sheet from one of its buttons the way a swipe or a tap beside it does: the sheet
  * slides down first and only then leaves the screen. Calling the sheet's onDismiss at once took it
- * away from one frame to the next (performance and feel review, 2026-10-31).
+ * away from one frame to the next.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Stable

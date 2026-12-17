@@ -612,7 +612,7 @@ class SettingsViewModelTest {
         val state = vm.await { it.notice == Notice.Imported }
         assertNull(state.pendingImport)
         assertEquals(someData, runBlocking { repository.readAll() })
-        // The widgets are drawn again after the data was replaced (parked item 7).
+        // The widgets are drawn again after the data was replaced.
         assertEquals(1, replaced)
     }
 

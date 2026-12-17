@@ -36,7 +36,7 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) tabRequest = TabRequest.from(intent)
         enableEdgeToEdge()
         // With three-button navigation the system lays a translucent scrim over its bar by
-        // default, which showed as a second tone under our navigation bar (the maintainer, 2026-10-26).
+        // default, which showed as a second tone under our navigation bar.
         // Our bar reaches under the system bar, so without the scrim it is one colour.
         window.isNavigationBarContrastEnforced = false
         val app = application as UrlaubsplanerApp

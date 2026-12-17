@@ -18,16 +18,16 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * The vacation as an iCalendar file (RFC 5545) for a calendar app or to send to someone. Decided
- * with the maintainer on 2026-10-26: only the vacation, no public or school holidays, so the file needs no
+ * The vacation as an iCalendar file (RFC 5545) for a calendar app or to send to someone. Only
+ * the vacation, no public or school holidays, so the file needs no
  * ODbL credit; one all-day event per trip (the marked days of [VacationCalculator.trips], a
  * weekend between two weeks stays inside it), taken and planned days alike.
  *
- * Decided with the maintainer on 2026-10-27 (0.10.0): an event is `STATUS:CONFIRMED` when its days
+ * An event is `STATUS:CONFIRMED` when its days
  * are taken or granted and `STATUS:TENTATIVE` when they are only planned, so a trip that mixes
  * both is split into one event per run of days with the same status. A weekend between two runs
  * belongs to neither. This is only done while the granted days setting is on (`withStatus`);
- * otherwise the file is as in 0.9.x: one event per trip, no status.
+ * otherwise the file has one event per trip and no status.
  *
  * The UID depends only on the first day of the trip, so importing a newer file again updates
  * the event in most calendar apps instead of adding a second one. "Now" for the stamp comes from

@@ -38,7 +38,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.floor
 
-// Drag to mark (0.11.0, item S2): long-press a day in the month view and drag across the days.
+// Drag to mark: long-press a day in the month view and drag across the days.
 // The maths here is plain Kotlin, so it is tested without a screen; the gesture and the bubble
 // come after it.
 

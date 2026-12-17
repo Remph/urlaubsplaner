@@ -146,7 +146,7 @@ fun YearGrid(
                             style = Stroke(1.5.dp.toPx()),
                         )
                     }
-                    // The month view's dashed outline (the maintainer chose it over a dot, 2026-10-26),
+                    // The month view's dashed outline,
                     // with shorter dashes to fit a tile of about 10 dp.
                     if (look.bridge) {
                         drawRoundRect(

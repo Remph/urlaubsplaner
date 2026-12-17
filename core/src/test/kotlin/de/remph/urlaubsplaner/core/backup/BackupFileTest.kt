@@ -309,7 +309,7 @@ class BackupFileTest {
 
     @Test
     fun `the size limit keeps the JSON tree well inside an app's memory`() {
-        // 8 MB of tiny elements took about 360 MB as a tree in a measurement on 2026-10-26.
+        // 8 MB of tiny elements took about 360 MB as a tree in a measurement.
         assertTrue(BackupFile.MAX_BYTES <= 2 * 1024 * 1024)
         // And a real backup is far below it: five years of marks every day, written by the app.
         val days = generateSequence(LocalDate.of(2026, 1, 1)) { it.plusDays(1) }.take(5 * 366)

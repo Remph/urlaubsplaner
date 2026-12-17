@@ -74,7 +74,7 @@ class WidgetRefresher(
     /**
      * Draws the widgets again now. For changes the database watch may not see: the language, the
      * phone's light or dark mode, and a restored backup. It also starts the watch, which the app
-     * start skips when it finds no widget (parked item 7: after "Clear data" it must not depend
+     * start skips when it finds no widget (after "Clear data" it must not depend
      * on that one look).
      */
     fun refresh() {
@@ -106,7 +106,7 @@ class WidgetRefresher(
     /**
      * Draws every placed widget again, by the ids the system reports (`updateAll` asks Glance,
      * which keeps its own list of receivers in a file of the app; after "Clear data" that list is
-     * gone and is only rebuilt on some paths, parked item 7). A widget that fails is logged and
+     * gone and is only rebuilt on some paths). A widget that fails is logged and
      * skipped: an exception must not end the watch in [start], or no widget would be drawn again
      * until the process dies.
      */

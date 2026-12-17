@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Pins the whole file for big, mixed sets of marks, so a faster way to build it (walking the
- * sorted marks once, tech audit S03) is known to write the same bytes. The hashes were made with
+ * sorted marks once) is known to write the same bytes. The hashes were made with
  * the quadratic code that came before; they change only when the file format does.
  */
 class IcsExportGoldenTest {

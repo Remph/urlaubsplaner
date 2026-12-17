@@ -29,8 +29,8 @@ import java.time.LocalDate
 
 /**
  * Both widgets on a launcher of the test's own, against the app's real database. What this is
- * for: the widget stays stale in some situations that no JVM test reaches (parked item 7, "stays
- * stale after clearing the data and restoring a backup"). A failing test here shows which texts
+ * for: the widget stayed stale in some situations that no JVM test reaches ("stays stale after
+ * clearing the data and restoring a backup"). A failing test here shows which texts
  * the widget showed instead.
  *
  * Not covered: the setup screen, a real launcher's resizing, and the process dying (a test cannot

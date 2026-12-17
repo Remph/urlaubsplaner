@@ -14,5 +14,5 @@
 # WorkManager makes its input merger with Class.newInstance(). Its own rule keeps the class but not
 # the no-argument constructor, and R8 removes that, so every Glance worker failed with "Could not
 # create Input Merger" and both widgets stayed on the loading spinner (found on an emulator,
-# 2026-11-17, after an update over 0.11.1).
+# after an update over an older release).
 -keep class * extends androidx.work.InputMerger { <init>(); }

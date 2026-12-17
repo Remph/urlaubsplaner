@@ -347,7 +347,7 @@ class OverviewScreenTest {
         // The whole intro (1 s) and a little more, frame by frame.
         repeat(75) { compose.mainClock.advanceTimeByFrame() }
 
-        // Before 0.10.1 the status composed in 63 of 75 frames; now only when its data changes.
+        // The status used to compose in 63 of 75 frames; now only when its data changes.
         assertTrue(composed.count { it == "Status" } <= 5)
         // The numbers still count up: they compose on their own, many times.
         assertTrue(composed.count { it == "CountUpText" } > 20)

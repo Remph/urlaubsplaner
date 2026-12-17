@@ -17,7 +17,7 @@ import kotlinx.coroutines.sync.withLock
 /**
  * Draws a widget without a Glance session. Glance's `update()` hands the change to a session that
  * runs in a WorkManager job; when that job is stopped or deferred while the app is in the
- * background (it was, on the maintainer's phone, 2026-11-16: the second colour change showed
+ * background (the second colour change then showed
  * 12 to 40 s late), the widget waits for it. This composes the same [WidgetContent] straight to
  * `RemoteViews` in the app's own process, which is alive whenever the app has just changed
  * something, and takes no job.

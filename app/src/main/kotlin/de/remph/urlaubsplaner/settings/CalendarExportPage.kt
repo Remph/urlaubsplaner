@@ -83,7 +83,7 @@ fun CalendarExportPage(
 
 /**
  * The file shown in a calendar app, which may read only that file. It is "open", not "share":
- * Some phone makers' calendar apps take .ics files that way and are not offered in the share sheet (the maintainer, 2026-10-26).
+ * Some phone makers' calendar apps take .ics files that way and are not offered in the share sheet.
  */
 private fun openIntent(
     file: Uri,

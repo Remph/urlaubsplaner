@@ -54,7 +54,7 @@ import kotlinx.coroutines.launch
 
 private val LABEL_SIDE_PADDING = 6.dp
 
-/** The three tabs along the bottom (the maintainer, 2026-10-25). */
+/** The three tabs along the bottom. */
 enum class Tab(
     val label: Int,
     val icon: ImageVector,
@@ -157,7 +157,7 @@ fun AppRoot(
                         icon = { Icon(entry.icon, contentDescription = null) },
                         // One line, shrunk when it does not fit: at a large system font
                         // "Einstellungen" broke in the middle of the word. The padding keeps the
-                        // shrunk word off the edges of its tab (1.0.1 screen check, item 33).
+                        // shrunk word off the edges of its tab.
                         label = {
                             Text(
                                 label,

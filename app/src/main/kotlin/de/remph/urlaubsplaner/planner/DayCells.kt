@@ -312,11 +312,11 @@ private fun DayCell(
     // While a drag covers the day it looks as in the "Bis" picker, with the picker's own colours.
     val role = range?.let { rangeRole(date, it.start, it.end) }?.takeIf { it.inRange }
     val description = dayDescription(view, date, look, locale)
-    // The theme's large step, the same as the cards (design review, the maintainer, 2026-10-25).
+    // The theme's large step, the same as the cards.
     val shape = MaterialTheme.shapes.large
     val planned = look.mark != null && !look.taken && role == null
-    // Every day is a tile of its own, so the days stand out from the background (the maintainer,
-    // 2026-10-25). The tile's colour is the strongest thing the day is; a school holiday under a
+    // Every day is a tile of its own, so the days stand out from the background.
+    // The tile's colour is the strongest thing the day is; a school holiday under a
     // taken day or a holiday still shows as a bar along the bottom (in the text colour on a taken
     // day, since the wallpaper's colour can be close to the school holiday tile).
     val ownFill =

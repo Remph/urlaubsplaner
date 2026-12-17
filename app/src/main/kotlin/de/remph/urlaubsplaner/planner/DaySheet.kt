@@ -81,7 +81,7 @@ fun DaySheet(
     val remaining = shown.remainingAfter(days, mark)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val close = rememberSheetClose(sheetState, onDismiss)
-    // Follows Android's touch feedback setting; marking says nothing else (the maintainer, 2026-10-31).
+    // Follows Android's touch feedback setting; marking says nothing else.
     val haptic = LocalHapticFeedback.current
 
     ModalBottomSheet(

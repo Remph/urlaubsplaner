@@ -187,7 +187,7 @@ private val PickerRow = 48.dp
  * from [start] is tinted, so holidays and days off inside it show up before anything is stored.
  * The cost is worked out for [mark] and shown under the grid as the sheet will show it.
  * Days before [start] and other years cannot be picked: the range stays in one year, and the
- * sheet's first day stays the day that was tapped (design for 0.11.0, item 24).
+ * sheet's first day stays the day that was tapped.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
