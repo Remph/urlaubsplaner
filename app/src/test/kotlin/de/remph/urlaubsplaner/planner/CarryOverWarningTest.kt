@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
 
-/** The overview warning says "1 Tag ... verfällt", not "1 Tage ... verfallen" (UI audit 01). */
+/** The overview warning says "1 Tag ... verfällt", not "1 Tage ... verfallen". */
 @RunWith(AndroidJUnit4::class)
 class CarryOverWarningTest {
     private fun warning(

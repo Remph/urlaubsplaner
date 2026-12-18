@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.sp
 /**
  * What the wide widget (4x2) shows at the size it really has. The layout was made for 320 x 150 dp
  * at the normal font; at its declared minimum (250 x 110) and at a larger font the bottom strip
- * was cut off (UI audit 06), so it steps down: FULL has a two-line warning strip, COMPACT a
+ * was cut off, so it steps down: FULL has a two-line warning strip, COMPACT a
  * one-line short one, MINIMAL only the number and the next trip.
  */
 internal enum class WideTier { FULL, COMPACT, MINIMAL }
@@ -128,7 +128,7 @@ private const val YEAR_LINE_DP = 85f
 /**
  * The size of the line "Genommen 8, Geplant 5,5, Anspruch 26" under the number: 12 sp when the
  * three figures fit side by side, smaller when they would not (at a 200 % font the last one,
- * "Anspruch", was cut off; parked 32), or null when even that would be too small to read, so the
+ * "Anspruch", was cut off), or null when even that would be too small to read, so the
  * line is left out and the number and the trip keep the widget. A larger font scale makes the same
  * sp bigger, so the sp goes down by it; what counts is the size on the screen.
  */

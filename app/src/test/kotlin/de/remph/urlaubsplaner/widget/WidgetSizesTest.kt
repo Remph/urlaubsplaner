@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The widgets drawn at the smallest cells the launcher can give (UI audit 06): no text may be cut
+ * The widgets drawn at the smallest cells the launcher can give: no text may be cut
  * at the bottom, not even by a pixel (a comma that loses its tail turns "31,5" into "31.5"), and
  * nothing may stand outside the cell. Real font metrics (native graphics), the app's own renderer.
  */

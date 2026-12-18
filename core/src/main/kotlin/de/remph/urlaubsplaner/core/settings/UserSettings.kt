@@ -25,12 +25,12 @@ data class UserSettings(
     val optOuts: Set<RegionalOptOut> = emptySet(),
     val schedule: WorkSchedule = WorkSchedule(),
     /**
-     * Off by default (the maintainer, 2026-10-25): when on, a new year's form suggests the days left over
+     * Off by default: when on, a new year's form suggests the days left over
      * from the year before as Resturlaub. Only a suggestion, the employer's figure still wins.
      */
     val suggestCarryOver: Boolean = false,
     /**
-     * Off by default (the maintainer, 2026-10-27): when on, a planned day can be marked "granted"
+     * Off by default: when on, a planned day can be marked "granted"
      * (the employer has said yes) and the screens, the overview and the calendar export show the
      * difference. Turning it off only hides it; the granted flags stay stored.
      */

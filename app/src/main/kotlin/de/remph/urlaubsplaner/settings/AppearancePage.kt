@@ -70,7 +70,7 @@ fun AppearancePage(
 
 /**
  * Whether the app is dark right now, so the pure black switch has something to act on. With
- * "System" it depends on the phone (maintainer, 2026-12-11: grey it out on a light phone too).
+ * "System" it depends on the phone (so it is greyed out on a light phone too).
  */
 internal fun pureBlackAvailable(
     mode: ThemeMode,

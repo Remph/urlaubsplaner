@@ -96,7 +96,7 @@ class PublicHolidaysTest {
             holidays(BADEN_WUERTTEMBERG),
         )
 
-    // Mariä Himmelfahrt counts for the whole Land by decision (most Bavarian communities).
+    // Mariä Himmelfahrt counts for the whole Land (most Bavarian communities).
     @Test
     fun `Bayern 2026`() =
         assertEquals(

@@ -62,7 +62,7 @@ class ThemeTest {
         assertEquals(FixedLight.background, colors.background)
     }
 
-    // Seen on a phone, 2026-10-25: the wallpaper palette's dark background is nearly black.
+    // The wallpaper palette's dark background on some phones is nearly black.
     private val nearBlack =
         darkColorScheme(
             background = Color(0xFF010102),

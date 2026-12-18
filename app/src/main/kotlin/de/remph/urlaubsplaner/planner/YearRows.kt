@@ -6,7 +6,7 @@ package de.remph.urlaubsplaner.planner
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** The least and the most a row of the expanded year grid gets (the maintainer, 2026-10-27). */
+/** The least and the most a row of the expanded year grid gets. */
 val YearRowsMin = 36.dp
 val YearRowsMax = 64.dp
 

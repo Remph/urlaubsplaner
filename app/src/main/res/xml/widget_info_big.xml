@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The big widget: 4x2 at least (the maintainer, 2026-10-26), so the next trip and the three figures always
+<!-- The big widget: 4x2 at least, so the next trip and the three figures always
      have the room the layout was made for; it can only grow from there (wider and taller on a
      bigger screen). Before Android 12 the minimum size decides the cells (4 x 2 here). The small
      widget is widget_info.xml. The preview is a render of the real widget with sample data. The update

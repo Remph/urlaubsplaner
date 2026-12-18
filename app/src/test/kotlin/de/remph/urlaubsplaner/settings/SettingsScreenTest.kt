@@ -602,7 +602,7 @@ class SettingsScreenTest {
             .assertIsOff()
     }
 
-    // --- UI audit fixes (1.0.x) ---
+    // --- Layout and font size ---
 
     @Test
     @Config(qualifiers = "de")

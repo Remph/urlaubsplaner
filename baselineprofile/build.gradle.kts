@@ -29,7 +29,7 @@ android {
 
 baselineProfile {
     // No managed device (it needs KVM and an image download): the profile is generated on the
-    // maintainer's emulator or phone that adb sees.
+    // emulator or phone that adb sees.
     useConnectedDevices = true
 }
 

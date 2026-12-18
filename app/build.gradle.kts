@@ -117,8 +117,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    // A new lint warning stops the build, so they do not pile up (tech audit 2026-11-21, finding
-    // 06). A false positive is silenced where it stands, with tools:ignore and a reason.
+    // A new lint warning stops the build, so they do not pile up. A false positive is silenced
+    // where it stands, with tools:ignore and a reason.
     lint {
         warningsAsErrors = true
     }
@@ -140,13 +140,13 @@ baselineProfile {
 }
 
 room {
-    // Committed, so every schema change is reviewed and the migration tests can open old versions.
+    // Committed, so every schema change is visible and the migration tests can open old versions.
     schemaDirectory("$projectDir/schemas")
 }
 
 // Robolectric would download its Android images from Maven Central the first time a test runs,
-// with no retry: one refused request (429 from Maven Central on GitHub's runner on 2026-12-13 and
-// in the cloud container) failed every Robolectric test class. Gradle fetches them instead, from
+// with no retry: one refused request (429 from Maven Central, seen on GitHub's runner and in the
+// cloud container) failed every Robolectric test class. Gradle fetches them instead, from
 // the mirror in the root build.gradle.kts, with its cache, and Robolectric runs offline from the
 // copied files.
 fun robolectricAndroidImage(

@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The M5 UI review found words broken in the middle at a 150 % system font on a 360 dp phone. */
+/** Words must not break in the middle at a 150 % system font on a 360 dp phone. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @RunWith(AndroidJUnit4::class)
@@ -151,7 +151,7 @@ class LargeFontTest {
         assertEquals(1, lineCount("Einstellungen"))
     }
 
-    /** Parked item 33 (1.0.1 screen check): the shrunk label ran from edge to edge of its tab. */
+    /** The shrunk label must not run from edge to edge of its tab. */
     private fun assertBottomBarLabelsHaveRoom(
         screenWidth: Float,
         fontScale: Float,

@@ -9,7 +9,7 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 
 /**
- * Phones stay upright; tablets rotate (the maintainer, 2026-11-10). The manifest cannot tell the
+ * Phones stay upright; tablets rotate. The manifest cannot tell the
  * two apart (its `screenOrientation` is one value for every device), so the app does it at the
  * start of each of its activities.
  */

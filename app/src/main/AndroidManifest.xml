@@ -10,8 +10,8 @@
          transfers for the app" (Android 12 behavior changes and the Auto Backup page, read
          2026-11-21). Without dataExtractionRules such a transfer copies everything except the
          no-backup and cache directories to the new phone, including the date of the last backup.
-         The maintainer chose on 2026-11-21 to keep it this way: it is the user's own data going to
-         the user's own new phone and helps when moving. Adding dataExtractionRules with a
+         This is kept on purpose: it is the user's own data going to the user's own new phone and
+         helps when moving. Adding dataExtractionRules with a
          device-transfer section that excludes everything would make every phone behave the same.
          The app asks for no permission itself except the boot broadcast below, and never for
          INTERNET; the four in the merged manifest (wake lock, network state, boot completed,
@@ -49,7 +49,7 @@
         </activity>
 
         <!-- Setup screen of the home screen widget; Android starts it, so it has this one filter.
-             Stays exported on purpose (parked item 11, 2026-11-13): the launcher starts it, and a
+             Stays exported on purpose: the launcher starts it, and a
              launcher that cannot would drop the widget it is placing. The screen ends at once
              without a valid widget id and only changes the style of that one widget. -->
         <activity
@@ -63,16 +63,15 @@
 
         <!-- The two home screen widgets, small (2x1) and big (4x2). A change of time or time zone
              redraws them, and MidnightReceiver below does it at the turn of the day (DATE_CHANGED
-             is not here: Android does not deliver it to a manifest receiver, tech audit 08). The
+             is not here: Android does not deliver it to a manifest receiver). The
              provider's update period is only the safety net. The boot broadcast is there so the
              process starts after a reboot, which sets the midnight alarm again. The small one
              keeps the receiver name of the one widget that came before.
-             Not exported (parked item 11, 2026-11-13): every action here is sent by the system
+             Not exported: every action here is sent by the system
              (the app widget service and the protected date, time and locale broadcasts), and
              such a receiver still gets them. Android's docs disagree with each other (the Glance
              guide shows both values); Google's own AppWidget sample (android/user-interface-samples,
-             read 2026-11-13) uses false for all its widget receivers. To be confirmed on a phone:
-             the widget is listed in the launcher, can be placed and still follows the date. -->
+             read 2026-11-13) uses false for all its widget receivers. -->
         <receiver
             android:name=".widget.UrlaubsplanerWidgetReceiver"
             android:exported="false"

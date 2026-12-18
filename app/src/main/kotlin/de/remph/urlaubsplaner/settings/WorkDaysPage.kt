@@ -45,7 +45,7 @@ fun WorkDaysPage(
     val schedule = ui.settings.schedule
     SettingsPageFrame(stringResource(R.string.section_work_days), outerPadding, onBack) {
         // One row for the week, the same on every phone and at every font size: chips wrapped
-        // differently on each (the UI audit's finding 08). No tick icons and no side padding, so
+        // differently on each. No tick icons and no side padding, so
         // seven short names fit one line.
         MultiChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             DayOfWeek.entries.forEachIndexed { index, day ->

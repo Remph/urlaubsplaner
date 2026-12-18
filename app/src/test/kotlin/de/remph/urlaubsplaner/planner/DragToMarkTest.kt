@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
 import java.time.YearMonth
 
 /**
- * Drag to mark (0.11.0, item S2) on the real calendar: a long press and a drag across the days of
+ * Drag to mark on the real calendar: a long press and a drag across the days of
  * the month view, the bubble, the ticks, and the day sheet that opens with the run. Today is
  * Wednesday 10 March 2027. In that month 22 to 25 March are working days, Karfreitag (26th) and
  * Ostermontag (29th) are holidays, the 27th and 28th are the weekend, and the 30th and 31st work.

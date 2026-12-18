@@ -12,16 +12,15 @@ import androidx.compose.ui.graphics.luminance
 
 /**
  * The colours of the calendar. A holiday is always gold and school holidays always lilac,
- * also with system colours (the maintainer, 2026-10-25): the meaning must not change with the wallpaper.
- * Taken days use the theme's primary colour, so they follow the wallpaper. School holidays were
- * light blue until 0.9.1; with a blue wallpaper they looked like taken and planned days, so the
- * maintainer chose lilac over green, a thin stripe and a fixed taken colour (2026-10-26).
+ * also with system colours: the meaning must not change with the wallpaper.
+ * Taken days use the theme's primary colour, so they follow the wallpaper. School holidays are
+ * lilac, not light blue: with a blue wallpaper light blue looked like taken and planned days.
  *
- * A granted day (0.10.0) is a planned day with a lighter fill inside its outline: the theme's
- * primary container, so like the taken days it follows the wallpaper (the maintainer chose "tinted
- * fill + outline" over a check mark, 2026-10-26). In the light theme the container is mixed a
+ * A granted day is a planned day with a lighter fill inside its outline: the theme's
+ * primary container, so like the taken days it follows the wallpaper. In the light theme the
+ * container is mixed a
  * fifth of the way towards the primary colour: the plain container was too close to a plain tile,
- * especially with a blue wallpaper (the maintainer, 2026-10-27).
+ * especially with a blue wallpaper.
  */
 @Immutable
 class DayColors(
@@ -85,7 +84,7 @@ internal const val MIN_TEXT_CONTRAST = 4.5f
 /**
  * The colour of a weekend's day number: the theme's soft grey while it can be read on every tile
  * the number can sit on, else [fallback]. On the school holiday tile the soft grey had 3.7:1 in
- * the dark theme and 4.4:1 in the light one (design review, the maintainer, 2026-10-25).
+ * the dark theme and 4.4:1 in the light one.
  */
 internal fun weekendTextColor(
     soft: Color,

@@ -32,9 +32,8 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /*
- * The highlight of a day's tile after "Nächster Feiertag" was tapped (0.10.0, item 20): a ring
- * grows out of the tile and fades, twice, and the tile pops a little (the maintainer chose it
- * over glow, bounce, flash and spotlight, mock-ups in design/0-10-holiday-highlight). The ring is
+ * The highlight of a day's tile after "Nächster Feiertag" was tapped: a ring
+ * grows out of the tile and fades, twice, and the tile pops a little. The ring is
  * drawn outside the tile, so it reads on every tile colour and wallpaper.
  */
 

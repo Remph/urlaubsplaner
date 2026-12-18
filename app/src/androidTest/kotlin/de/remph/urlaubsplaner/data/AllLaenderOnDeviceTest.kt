@@ -34,7 +34,7 @@ import java.time.ZoneOffset
  * Every Bundesland through the rules of `:core` on the device's own Java and Android libraries.
  * `:core` is plain JVM, so the compiler and lint cannot tell when it calls something that Android
  * 11 (API 30, the lowest the app supports) does not have; two such calls crashed the app on the
- * API 30 emulator before 0.9.0 (`LocalDate.datesUntil`, `ByteArrayOutputStream.toString(Charset)`).
+ * API 30 emulator (`LocalDate.datesUntil`, `ByteArrayOutputStream.toString(Charset)`).
  * The API level check in the build catches most of them; this runs the code where it matters,
  * and catches what the check cannot see (method references, for one).
  *

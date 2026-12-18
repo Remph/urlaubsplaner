@@ -3,7 +3,7 @@
 
 # The standard check from CLAUDE.md ("Commands"), run on every pull request and on main. No
 # secrets and no signing: it builds the debug APK only. Device tests (connectedDebugAndroidTest)
-# need an emulator and stay on the maintainer's PC.
+# need an emulator and are run on a developer PC.
 name: check
 
 on:
@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The JDK of the cloud and the maintainer's PC; the bytecode target stays 17 (build files).
+      # The JDK of the cloud and of the developer PC; the bytecode target stays 17 (build files).
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

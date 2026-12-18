@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher shortcuts (long press on the app icon), in the order the maintainer named them. Each
+<!-- Launcher shortcuts (long press on the app icon). Each
      intent is the plain action that MainActivity reads through TabRequest, so a shortcut opens the
      same way from a cold start and into a running app.
      The target package is written out, not a "@string/..." reference: the launcher service reads the

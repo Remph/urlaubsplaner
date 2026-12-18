@@ -138,6 +138,15 @@ still happens). The workflow has no secrets and builds no release.
   and committed (`app/schemas/`). Bump `UrlaubsplanerDatabase.VERSION` and add the migration to
   `MIGRATIONS`; the tests fail if one is missing.
 - Comment the "why", not the "what".
+- Comments say only why the code is as it is, for any later reader. No project history in them:
+  no dates of decisions, no names of people (who asked, picked or decided), no milestone, step,
+  option or mock-up labels, no PR, review, audit, finding or session references, no version labels
+  used as history ("since 1.4"). That history lives in commits, PRs and notes. Keep the reason and
+  drop the label; a bug a line guards against is told as the bug ("it used to fall to the top").
+  Dates and versions that belong to the code stay: pinned versions, "checked on <date>" for a
+  source, data snapshots, test data. Pointers to docs in the repo stay.
+- Never edit a migration or a Room schema JSON that has run, comments included: they carry
+  checksums and identity hashes, and an edit can break existing installs.
 - Personal notes and real device or account details stay out of the repo if it is public.
 
 ## Dependencies

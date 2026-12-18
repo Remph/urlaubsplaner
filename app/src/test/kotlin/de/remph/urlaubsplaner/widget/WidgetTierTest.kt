@@ -10,7 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Which layout a widget cell gets (UI audit 06): thresholds that grow with the font scale. */
+/** Which layout a widget cell gets: thresholds that grow with the font scale. */
 class WidgetTierTest {
     private fun size(
         width: Int,
