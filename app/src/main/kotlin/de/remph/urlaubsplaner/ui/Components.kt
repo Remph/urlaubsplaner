@@ -138,11 +138,22 @@ private class SharedAutoSize(
         constraints: Constraints,
         text: AnnotatedString,
     ): TextUnit {
+        // Every label of the row asks with the same slot, and the answer is the same for all of
+        // them: without this, each label ran the whole step loop over all labels again.
+        // A text that is not one of the labels could need a smaller size, so it is not remembered.
+        val shared = text.text in labels
+        val key = Triple(constraints, density, fontScale)
+        if (shared) last?.takeIf { it.first == key }?.let { return it.second.sp }
         val all = (labels + text.text).distinct()
         var size = maxSp
         while (size > minSp && all.any { overflows(it, size, constraints) }) size -= STEP_SP
-        return maxOf(size, minSp).sp
+        val result = maxOf(size, minSp)
+        if (shared) last = key to result
+        return result.sp
     }
+
+    // Layout runs on the main thread, so a plain field is enough.
+    private var last: Pair<Triple<Constraints, Float, Float>, Float>? = null
 
     private fun Density.overflows(
         label: String,
