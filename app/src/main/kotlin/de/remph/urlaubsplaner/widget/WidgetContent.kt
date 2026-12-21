@@ -94,6 +94,7 @@ fun WidgetContent(
                     tier,
                     showYear(size, fontScale),
                     tier != WideTier.MINIMAL || showTripCost(size, fontScale),
+                    model.tripCost?.let { tripCostSize(size, fontScale, padding.first, it) },
                     figuresSize(size, fontScale, padding.first, model.figures),
                 )
             }
@@ -187,6 +188,7 @@ private fun WideStatus(
     tier: WideTier,
     showYear: Boolean,
     showCost: Boolean,
+    costSize: androidx.compose.ui.unit.TextUnit?,
     figuresSize: androidx.compose.ui.unit.TextUnit?,
 ) {
     Column(
@@ -208,11 +210,11 @@ private fun WideStatus(
             Box(
                 modifier =
                     GlanceModifier
-                        .width(1.dp)
+                        .width(DIVIDER_DP.dp)
                         .height(48.dp)
                         .background(palette.provider(alpha = 0.3f) { it.muted }),
             ) {}
-            Column(modifier = GlanceModifier.defaultWeight().padding(start = 16.dp)) {
+            Column(modifier = GlanceModifier.defaultWeight().padding(start = TRIP_GAP_DP.dp)) {
                 // Two lines each: "Noch kein Urlaub geplant" and "30. April – 2. Mai" do not fit one
                 // line next to the number.
                 Text(model.tripLabel, style = textStyle(palette, 11.sp) { it.muted }, maxLines = 2)
@@ -232,10 +234,10 @@ private fun WideStatus(
                         ) { it.ink },
                     maxLines = 2,
                 )
-                if (model.tripCost != null && showCost) {
+                if (model.tripCost != null && showCost && costSize != null) {
                     Text(
                         model.tripCost,
-                        style = textStyle(palette, 12.sp) { it.muted },
+                        style = textStyle(palette, costSize) { it.muted },
                         maxLines = 1,
                     )
                 }

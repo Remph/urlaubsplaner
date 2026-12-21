@@ -154,3 +154,28 @@ private const val FIGURE_EM = 0.58f
 
 /** The smallest the line gets on the screen, in dp: about the 9 sp floor of the labels, with air. */
 private const val FIGURES_MIN_DP = 10f
+
+/**
+ * The size of the trip's cost ("4 Urlaubstage") in the column next to the number: 12 sp when it
+ * fits on its line, smaller when it would not (in the narrow widget at a 200 % font it ended in
+ * "…"), or null when even that would be too small to read, so the line is left out. Measured like
+ * [figuresSize]: what counts is the size on the screen.
+ */
+internal fun tripCostSize(
+    size: DpSize,
+    fontScale: Float,
+    horizontalPadding: Dp,
+    cost: String,
+): TextUnit? {
+    if (!size.known() || cost.isEmpty()) return FIGURES_SP.sp
+    val scale = textScale(fontScale)
+    // The two columns share the width less the padding and the divider; the trip's has a gap.
+    val room = (size.width.value - 2 * horizontalPadding.value - DIVIDER_DP) / 2f - TRIP_GAP_DP
+    val wanted = cost.length * FIGURES_SP * FIGURE_EM * scale
+    val sp = FIGURES_SP * minOf(1f, room / wanted)
+    return if (sp * scale >= FIGURES_MIN_DP) sp.sp else null
+}
+
+/** The line between the number and the trip, and the gap after it. */
+internal const val DIVIDER_DP = 1f
+internal const val TRIP_GAP_DP = 16f

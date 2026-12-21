@@ -130,8 +130,8 @@ fun AppRoot(
                             R.string.nav_calendar_this_month
                         },
                     )
-                for (entry in Tab.entries) {
-                    val label = stringResource(entry.label)
+                val labels = Tab.entries.map { stringResource(it.label) }
+                for ((entry, label) in Tab.entries.zip(labels)) {
                     // A second tap on the open Kalender tab goes back to today, on the open
                     // Einstellungen tab to the settings list; Übersicht does nothing then.
                     val backToToday = tab == Tab.CALENDAR && entry == Tab.CALENDAR
@@ -156,13 +156,14 @@ fun AppRoot(
                             },
                         icon = { Icon(entry.icon, contentDescription = null) },
                         // One line, shrunk when it does not fit: at a large system font
-                        // "Einstellungen" broke in the middle of the word. The padding keeps the
-                        // shrunk word off the edges of its tab.
+                        // "Einstellungen" broke in the middle of the word. All three take the same
+                        // size, so the bar stays even. The padding keeps the shrunk word off the
+                        // edges of its tab.
                         label = {
                             Text(
                                 label,
                                 maxLines = 1,
-                                autoSize = labelAutoSize(),
+                                autoSize = sharedLabelAutoSize(labels),
                                 modifier = Modifier.padding(horizontal = LABEL_SIDE_PADDING),
                             )
                         },

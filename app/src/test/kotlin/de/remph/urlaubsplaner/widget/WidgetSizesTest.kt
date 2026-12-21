@@ -37,6 +37,7 @@ class WidgetSizesTest {
     private fun model(
         warned: Boolean,
         figures: List<String> = germanFigures,
+        cost: String = "4 Urlaubstage",
     ) = WidgetModel.Status(
         number = "31,5",
         overbooked = false,
@@ -45,7 +46,7 @@ class WidgetSizesTest {
         summary = "Nächster Urlaub 30.03.",
         tripLabel = "Nächster Urlaub",
         tripWhen = "30. März – 2. April",
-        tripCost = "4 Urlaubstage",
+        tripCost = cost,
         figures = figures,
         warning = if (warned) "3,5 Tage Resturlaub verfallen am 31.03." else null,
         warningShort = if (warned) "3,5 Tage verfallen am 31.03." else null,
@@ -57,6 +58,7 @@ class WidgetSizesTest {
         height: Int,
         warned: Boolean = true,
         figures: List<String> = germanFigures,
+        cost: String = "4 Urlaubstage",
     ): View {
         val density = context.resources.displayMetrics.density
         val views =
@@ -64,7 +66,7 @@ class WidgetSizesTest {
                 renderer.render(
                     context,
                     DpSize(width.dp, height.dp),
-                    WidgetSnapshot(model(warned, figures), WidgetStyle()),
+                    WidgetSnapshot(model(warned, figures, cost), WidgetStyle()),
                     layout,
                 )
             }
@@ -232,5 +234,57 @@ class WidgetSizesTest {
     @Config(qualifiers = "de-xxhdpi", fontScale = 2f)
     fun `longer numbers keep the figures line whole at a 200 percent font`() {
         for (width in listOf(250, 320, 360, 400)) assertFiguresAreWhole(width, 260, longFigures)
+    }
+
+    /** The trip's cost is whole or left out, never cut with an ellipsis. Returns whether it is shown. */
+    private fun assertCostIsWhole(
+        width: Int,
+        height: Int,
+        cost: String,
+    ): Boolean {
+        val host = cell(WidgetLayout.BIG, width, height, warned = false, cost = cost)
+
+        assertEquals(emptyList<String>(), clipped(host))
+        assertEquals(emptyList<String>(), ellipsized(host).filter { cost in it })
+        return cost in shown(host)
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi")
+    fun `the trip cost is whole at the normal font`() {
+        for (width in listOf(250, 320)) assertTrue(assertCostIsWhole(width, 150, "4 Urlaubstage"))
+        // A long one in the narrowest widget is a tight fit: smaller or left out, never cut.
+        assertCostIsWhole(250, 150, "12,5 Urlaubstage")
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 2f)
+    fun `the trip cost is whole at a 200 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) {
+            assertCostIsWhole(width, 260, "4 Urlaubstage")
+            assertCostIsWhole(width, 260, "12,5 Urlaubstage")
+        }
+        // The narrow widget where it used to end in an ellipsis keeps it, smaller.
+        assertTrue(assertCostIsWhole(320, 260, "4 Urlaubstage"))
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 1.3f)
+    fun `the trip cost is whole at a 130 percent font`() {
+        for (width in listOf(
+            250,
+            320,
+            360,
+            400,
+        )) {
+            assertTrue(assertCostIsWhole(width, 200, "4 Urlaubstage"))
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-xxhdpi", fontScale = 2f)
+    fun `the English trip cost is whole at a 200 percent font`() {
+        for (width in listOf(250, 320, 360, 400)) assertCostIsWhole(width, 260, "4.5 vacation days")
+        assertTrue(assertCostIsWhole(320, 260, "1 vacation day"))
     }
 }

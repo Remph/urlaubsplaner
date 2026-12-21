@@ -42,8 +42,10 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
 
+      # The init script takes every Maven Central download to Google's mirror of it: Maven Central
+      # answers 429 Too Many Requests to GitHub's runners now and then.
       - name: Standard check
-        run: ./gradlew lint test assembleDebug spotlessCheck
+        run: ./gradlew --init-script gradle/ci-mirror.init.gradle.kts lint test assembleDebug spotlessCheck
 
       - name: Upload reports
         if: failure()
