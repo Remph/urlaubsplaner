@@ -228,9 +228,9 @@ Brückentage in both.
   One rule everywhere (`IcsLanguage.firstSupported`): the first German or English language in the
   phone's list, else German. Two things make the screens follow it. `localeFilters` keeps the
   libraries' other languages out of the APK; with them Android took the app for one that speaks
-  Turkish and never looked at English in second place. And both activities wrap their context with
-  `withAppLanguage()`, so on a phone with neither language the dates, digits and direction are
-  German like the texts. A new activity needs the same line in `attachBaseContext`.
+  Turkish and never looked at English in second place. And both activities extend `AppLanguageActivity`,
+  which wraps their context, so on a phone with neither language the dates, digits and direction are
+  German like the texts. A new activity must extend it too.
 - The app does not support right-to-left layouts (`supportsRtl="false"`): it has no such language, and
   the drag in the month view counts the columns from the left.
 - Backup: `CreateDocument` with `BackupFile.fileName(today)` and `OpenDocument` for any file type

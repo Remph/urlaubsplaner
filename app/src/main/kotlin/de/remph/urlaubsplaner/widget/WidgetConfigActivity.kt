@@ -5,12 +5,10 @@ package de.remph.urlaubsplaner.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -20,26 +18,23 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import de.remph.urlaubsplaner.AppLanguageActivity
 import de.remph.urlaubsplaner.UrlaubsplanerApp
 import de.remph.urlaubsplaner.appearance.UrlaubsplanerTheme
-import de.remph.urlaubsplaner.withAppLanguage
 import kotlinx.coroutines.launch
 
 /**
  * The setup screen of one widget. Android shows it when the widget is placed (and from Android 12
  * again on a long press, `reconfigurable`). Cancelling it, with Back, leaves the widget unplaced.
- * An AppCompatActivity like the main one, so the app language applies here too.
+ * An [AppLanguageActivity] like the main one, so the app language applies here too.
  */
-class WidgetConfigActivity : AppCompatActivity() {
+class WidgetConfigActivity : AppLanguageActivity() {
     private var style by mutableStateOf(WidgetStyle())
 
     private fun isOurWidget(appWidgetId: Int): Boolean {
         val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)?.provider
         return provider != null && WIDGET_RECEIVERS.any { provider == ComponentName(this, it) }
     }
-
-    override fun attachBaseContext(newBase: Context) =
-        super.attachBaseContext(newBase.withAppLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

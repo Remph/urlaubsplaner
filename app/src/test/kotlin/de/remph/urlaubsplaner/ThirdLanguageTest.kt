@@ -137,6 +137,40 @@ class ThirdLanguageTest {
         }
     }
 
+    /**
+     * Below Android 13 AppCompat puts the phone's own languages over the activity's once a choice
+     * has been taken back.
+     */
+    @Test
+    @Config(qualifiers = "tr", sdk = [32])
+    fun `going back to the system language keeps the fallback language`() {
+        fun choose(choice: LanguageChoice): Configuration {
+            compose.runOnUiThread { LanguageChoice.apply(app, choice) }
+            compose.waitForIdle()
+            lateinit var configuration: Configuration
+            compose.activityRule.scenario.onActivity { configuration = it.resources.configuration }
+            return configuration
+        }
+        fill()
+        try {
+            assertEquals("en", choose(LanguageChoice.ENGLISH).locales[0].language)
+
+            assertEquals("de", choose(LanguageChoice.SYSTEM).locales[0].language)
+            compose.activityRule.scenario.recreate()
+            compose.activityRule.scenario.onActivity {
+                assertEquals(
+                    "de",
+                    it.resources.configuration.locales[0]
+                        .language,
+                )
+            }
+            openTab("Kalender")
+            waitForText("Mo")
+        } finally {
+            compose.runOnUiThread { LanguageChoice.apply(app, LanguageChoice.SYSTEM) }
+        }
+    }
+
     @Test
     @Config(qualifiers = "fa-rIR-ldrtl")
     fun `a Persian phone gets the digits 0 to 9 in the vacation fields`() {

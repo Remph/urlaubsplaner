@@ -3,12 +3,10 @@
 
 package de.remph.urlaubsplaner
 
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -22,12 +20,9 @@ import de.remph.urlaubsplaner.ui.TabRequest
 
 // AppCompatActivity, not ComponentActivity: AppCompatDelegate switches the app language and the
 // light/dark mode with it.
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppLanguageActivity() {
     // The tab the widget asked for (singleTask: a tap on the widget reaches a running app here).
     private var tabRequest by mutableStateOf<TabRequest?>(null)
-
-    override fun attachBaseContext(newBase: Context) =
-        super.attachBaseContext(newBase.withAppLanguage())
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

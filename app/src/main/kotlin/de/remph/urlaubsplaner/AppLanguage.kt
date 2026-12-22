@@ -6,7 +6,9 @@ package de.remph.urlaubsplaner
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Bundle
 import android.os.LocaleList
+import androidx.appcompat.app.AppCompatActivity
 import de.remph.urlaubsplaner.core.ics.IcsLanguage
 import java.util.Locale
 
@@ -19,7 +21,35 @@ fun LocaleList.appLocale(): Locale =
     IcsLanguage.firstSupported(List(size()) { get(it) }) ?: Locale.GERMAN
 
 /**
- * For `attachBaseContext` of every activity. On a phone set to a third language Android finds no
+ * What every activity of the app extends, so that each shows one language ([withAppLanguage]).
+ */
+abstract class AppLanguageActivity : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context) =
+        super.attachBaseContext(newBase.withAppLanguage())
+
+    /**
+     * Below Android 13, once the user has gone back from Deutsch or English to the system language,
+     * AppCompat puts the phone's own languages over the context from [attachBaseContext], there
+     * and again in its onCreate. So the language is set once more here, before the first content,
+     * the way AppCompat itself does it.
+     */
+    @SuppressLint("AppBundleLocaleChanges")
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val locale = resources.configuration.locales.appLocale()
+        if (locale == resources.configuration.locales[0]) return
+        val configuration = Configuration(resources.configuration)
+        configuration.setLocales(LocaleList(locale))
+        resources.updateConfiguration(configuration, null)
+        // AppCompat compares with the language it saw last when the activity starts. Without this it
+        // would find another one there and restart the activity, again and again.
+        delegate.onConfigurationChanged(configuration)
+    }
+}
+
+/**
+ * On a phone set to a third language Android finds no
  * texts for it and takes the German ones, but dates, digits and the direction of the layout still
  * come from the phone's language: German sentences with Turkish weekdays, or ٣٠ days on an Arabic
  * phone. With this the whole screen is in the language of its texts, dialogs included.
