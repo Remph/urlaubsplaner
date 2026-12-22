@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -78,7 +79,10 @@ class SharedLabelAutoSizeTest {
     @Test
     @Config(qualifiers = "de-w320dp-h568dp-xxhdpi")
     fun `on their own the labels shrink by different amounts`() {
-        val sizes = bar(german, 2f) { labelAutoSize() }
+        val sizes =
+            bar(german, 2f) {
+                TextAutoSize.StepBased(minFontSize = 4.5.sp, maxFontSize = 12.sp)
+            }
 
         assertTrue(
             "$sizes",

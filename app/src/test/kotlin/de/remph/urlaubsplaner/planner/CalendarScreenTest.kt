@@ -62,6 +62,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.MonthDay
 import java.time.YearMonth
+import org.robolectric.annotation.GraphicsMode
 
 /** Composes the real calendar: the month, the colours in words, and marking through the sheet. */
 @RunWith(AndroidJUnit4::class)
@@ -330,6 +331,24 @@ class CalendarScreenTest {
         compose.onNodeWithText("Halber Tag").performClick()
 
         compose.onNodeWithText("Kostet 0,5 Urlaubstage, danach noch 32,5 übrig").assertIsDisplayed()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "de-w360dp-h800dp-xxhdpi", fontScale = 2f)
+    fun `the chosen half of the day choice keeps room beside its text at a 200 percent font`() {
+        show()
+        waitForText("Karfreitag")
+        day("Donnerstag, 25. März 2027").performClick()
+        waitForText("Ganzer Tag")
+
+        for (label in listOf("Ganzer Tag", "Halber Tag")) {
+            val button = compose.onNodeWithText(label).getUnclippedBoundsInRoot()
+            val text =
+                compose.onNodeWithText(label, useUnmergedTree = true).getUnclippedBoundsInRoot()
+            assertTrue("$label $button $text", text.left - button.left >= 12.dp)
+            assertTrue("$label $button $text", button.right - text.right >= 12.dp)
+        }
     }
 
     @Test

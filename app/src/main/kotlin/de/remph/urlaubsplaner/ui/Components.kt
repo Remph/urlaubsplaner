@@ -95,22 +95,12 @@ internal fun Card(
 internal val LocalCompositionProbe = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 /**
- * Auto size for a one-line label: 12 sp down to a real 9 sp. The floor follows the font scale
- * (TextAutoSize counts in sp, so a plain 9 sp floor is 18 sp at 200 % and the label stayed cut).
- */
-@Composable
-fun labelAutoSize(): TextAutoSize {
-    val scale = LocalDensity.current.fontScale
-    return TextAutoSize.StepBased(
-        minFontSize = labelFloorSp(scale).sp,
-        maxFontSize = LABEL_CEILING_SP.sp,
-    )
-}
-
-/**
- * [labelAutoSize] for one-line labels that stand side by side in slots of the same width, such as
- * the tab bar's: each takes the size at which all of [labels] fit, so the longest decides and the
- * row looks even. Each on its own, a short label kept a bigger size than a long one next to it.
+ * Auto size for one-line labels that stand side by side in slots of the same width, such as the tab
+ * bar's: 12 sp down to a real 9 sp. The floor follows the font scale (TextAutoSize counts in sp, so
+ * a plain 9 sp floor is 18 sp at 200 % and the label stayed cut).
+ *
+ * Each label takes the size at which all of [labels] fit, so the longest decides and the row looks
+ * even. Each on its own, a short label kept a bigger size than a long one next to it.
  * Call it where the label's text style applies (inside the slot): the labels are measured with it.
  */
 @Composable

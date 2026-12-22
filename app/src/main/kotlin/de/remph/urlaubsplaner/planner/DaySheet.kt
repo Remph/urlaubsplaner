@@ -127,6 +127,8 @@ fun DaySheet(
                             selected = mark == entry,
                             onClick = { mark = entry },
                             shape = SegmentedButtonDefaults.itemShape(index, marks.size),
+                            // No tick: at a large font it pushed "Ganzer Tag" to the edge.
+                            icon = {},
                         ) { Text(stringResource(label)) }
                     }
                 }
