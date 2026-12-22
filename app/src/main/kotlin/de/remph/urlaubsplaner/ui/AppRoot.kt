@@ -50,6 +50,7 @@ import de.remph.urlaubsplaner.settings.SettingsHost
 import de.remph.urlaubsplaner.settings.SettingsPage
 import de.remph.urlaubsplaner.settings.SettingsViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 private val LABEL_SIDE_PADDING = 6.dp
@@ -241,20 +242,31 @@ private fun RemovalUndo(
     val removed by viewModel.removed.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val undo = stringResource(R.string.undo)
+    var offer by remember { mutableStateOf<Job?>(null) }
     LaunchedEffect(removed) {
+        // Gone or replaced while its snackbar is still up: a removed day was marked again, or more
+        // days were removed. Cancelling takes the snackbar away; one that has ended by itself is
+        // not affected, and neither is another message.
+        offer?.cancel()
+        offer = null
         val days = removed ?: return@LaunchedEffect
         val count = days.marks.size
         val text = resources.getQuantityString(R.plurals.removed_days, count, count)
-        scope.launch {
-            // A newer removal replaces the older offer instead of waiting behind it.
-            snackbar.currentSnackbarData?.dismiss()
-            val result =
-                snackbar.showSnackbar(text, actionLabel = undo, duration = SnackbarDuration.Long)
-            // Only once it is over: a rotation cancels this scope first, and the new screen then
-            // offers the undo again instead of losing it.
-            viewModel.removalDone(days)
-            if (result == SnackbarResult.ActionPerformed) viewModel.undoRemoval(days)
-        }
+        offer =
+            scope.launch {
+                // Another message makes room for the offer instead of keeping it waiting.
+                snackbar.currentSnackbarData?.dismiss()
+                val result =
+                    snackbar.showSnackbar(
+                        text,
+                        actionLabel = undo,
+                        duration = SnackbarDuration.Long,
+                    )
+                // Only once it is over: a rotation cancels this scope first, and the new screen then
+                // offers the undo again instead of losing it.
+                viewModel.removalDone(days)
+                if (result == SnackbarResult.ActionPerformed) viewModel.undoRemoval(days)
+            }
     }
 }
 

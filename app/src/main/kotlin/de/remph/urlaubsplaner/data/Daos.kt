@@ -4,6 +4,8 @@
 package de.remph.urlaubsplaner.data
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -83,6 +85,10 @@ interface MarkedDayDao {
 
     @Upsert
     suspend fun upsertAll(days: List<MarkedDayEntity>)
+
+    /** Adds [days], but leaves a day that is already marked as it is. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMissing(days: List<MarkedDayEntity>)
 
     @Query("DELETE FROM marked_day")
     suspend fun deleteAll()

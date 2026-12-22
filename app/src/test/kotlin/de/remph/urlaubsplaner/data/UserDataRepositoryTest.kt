@@ -265,4 +265,20 @@ class UserDataRepositoryTest {
 
             assertEquals(before, repository.readAll())
         }
+
+    @Test
+    fun `restoring keeps a day that was marked again since it was removed`() =
+        runBlocking {
+            val monday = LocalDate.of(2026, 7, 6)
+            val tuesday = LocalDate.of(2026, 7, 7)
+            repository.mark(monday, DayMark.FULL, granted = true)
+            repository.mark(tuesday, DayMark.FULL)
+            val removed = repository.removeAll(listOf(monday, tuesday))
+            repository.mark(monday, DayMark.HALF)
+
+            repository.restore(removed)
+
+            assertEquals(mapOf(monday to DayMark.HALF, tuesday to DayMark.FULL), marks())
+            assertEquals(emptySet<LocalDate>(), granted())
+        }
 }

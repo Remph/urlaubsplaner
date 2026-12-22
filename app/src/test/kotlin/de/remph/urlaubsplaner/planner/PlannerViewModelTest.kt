@@ -533,6 +533,35 @@ class PlannerViewModelTest {
     }
 
     @Test
+    fun `a new entry on a removed day ends the offer to undo`() {
+        val model = viewModel()
+        fixture.fill()
+        val monday = fixture.date("2027-03-22")
+        val tuesday = fixture.date("2027-03-23")
+        runBlocking { fixture.repository.markAll(listOf(monday, tuesday), DayMark.FULL) }
+        model.unmark(listOf(monday, tuesday))
+        await(model.removed)
+
+        model.mark(listOf(monday), DayMark.HALF)
+
+        assertNull(model.removed.value)
+    }
+
+    @Test
+    fun `a new entry on another day leaves the offer to undo`() {
+        val model = viewModel()
+        fixture.fill()
+        val monday = fixture.date("2027-03-22")
+        runBlocking { fixture.repository.mark(monday, DayMark.FULL) }
+        model.unmark(listOf(monday))
+        val removed = await(model.removed)
+
+        model.mark(listOf(fixture.date("2027-03-24")), DayMark.HALF)
+
+        assertEquals(removed, model.removed.value)
+    }
+
+    @Test
     fun `removing days that are not marked offers no undo`() {
         val model = viewModel()
         fixture.fill()
