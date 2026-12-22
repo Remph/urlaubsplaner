@@ -20,7 +20,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
@@ -54,15 +53,10 @@ class HighlightTest {
         fixture.fill()
     }
 
-    private val viewModels = ViewModelStore()
+    private fun viewModel(): PlannerViewModel = fixture.viewModel()
 
-    private fun viewModel(): PlannerViewModel =
-        fixture.viewModel().also { viewModels.put("planner${viewModels.keys().size}", it) }
-
-    // Cleared first: that cancels the ViewModel's coroutines before the database closes.
     @After
     fun close() {
-        viewModels.clear()
         Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         fixture.close()
     }

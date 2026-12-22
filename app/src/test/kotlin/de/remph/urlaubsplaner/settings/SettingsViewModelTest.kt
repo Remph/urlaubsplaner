@@ -6,10 +6,10 @@ package de.remph.urlaubsplaner.settings
 import android.content.Context
 import android.content.ContextWrapper
 import android.net.Uri
-import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.remph.urlaubsplaner.TestViewModels
 import de.remph.urlaubsplaner.core.backup.BackupData
 import de.remph.urlaubsplaner.core.backup.BackupFile
 import de.remph.urlaubsplaner.core.balance.DayMark
@@ -68,8 +68,7 @@ class SettingsViewModelTest {
     // 15 January 2027: the current year is 2027, so 2026 is the year before.
     private val clock = Clock.fixed(Instant.parse("2027-01-15T10:00:00Z"), ZoneOffset.UTC)
 
-    // Cleared after each test: that cancels the ViewModel's coroutines before the database closes.
-    private val viewModels = ViewModelStore()
+    private val viewModels = TestViewModels()
 
     @Before
     fun open() {
@@ -86,20 +85,18 @@ class SettingsViewModelTest {
 
     @After
     fun close() {
-        viewModels.clear()
+        viewModels.clearAndWait()
         database.close()
         file.delete()
     }
-
-    private var created = 0
 
     private var replaced = 0
 
     private fun viewModel(
         clock: Clock = this.clock,
         calendarFiles: Context = context,
-    ): SettingsViewModel {
-        val viewModel =
+    ): SettingsViewModel =
+        viewModels.keep(
             SettingsViewModel(
                 repository,
                 BackupFileStore(context.contentResolver, context.packageName),
@@ -107,11 +104,8 @@ class SettingsViewModelTest {
                 clock,
                 backupStatus,
                 onDataReplaced = { replaced++ },
-            )
-        // The store clears it after the test, which cancels its viewModelScope.
-        viewModels.put("settings-${created++}", viewModel)
-        return viewModel
-    }
+            ),
+        )
 
     /** Waits for the first state that [matches]; Room reports changes from its own threads. */
     private fun SettingsViewModel.await(matches: (SettingsUiState) -> Boolean = { true }) =

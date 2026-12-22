@@ -4,10 +4,9 @@
 package de.remph.urlaubsplaner.planner
 
 import android.content.Context
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.remph.urlaubsplaner.TestViewModels
 import de.remph.urlaubsplaner.core.balance.DayMark
 import de.remph.urlaubsplaner.core.balance.VacationDays
 import de.remph.urlaubsplaner.core.balance.YearEntitlement
@@ -74,11 +73,9 @@ class PlannerFixture(
         repository = UserDataRepository(database)
     }
 
-    // Every view model is cleared in close(), before the database goes: one that is left running
-    // queries the closed database when Room's invalidation tracker fires, and the exception then
-    // fails whichever test runs next in the same JVM (UncaughtExceptionsBeforeTest). Make them
+    // Every view model has ended in close() before the database goes (see TestViewModels). Make them
     // with viewModel() and settingsViewModel(), never with the constructor.
-    private val viewModels = ViewModelStore()
+    private val viewModels = TestViewModels()
 
     /** Fresh preferences per fixture: the app's own would carry the date of one test into the next. */
     val backupStatus =
@@ -88,23 +85,23 @@ class PlannerFixture(
                 .getSharedPreferences("backup-status-${System.nanoTime()}", Context.MODE_PRIVATE),
         )
 
-    fun viewModel() =
-        PlannerViewModel(repository, lazyOf(schoolHolidays), clock, backupStatus).also(::keep)
+    fun viewModel(clock: Clock = this.clock): PlannerViewModel =
+        viewModels.keep(
+            PlannerViewModel(repository, lazyOf(schoolHolidays), clock, backupStatus),
+        )
 
     /** The settings page's view model on this database, cleared in [close] like the others. */
     fun settingsViewModel(): SettingsViewModel {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        return SettingsViewModel(
-            repository,
-            BackupFileStore(context.contentResolver, context.packageName),
-            CalendarExporter(repository, CalendarFileStore(context), clock),
-            clock,
-            backupStatus,
-        ).also(::keep)
-    }
-
-    private fun keep(viewModel: ViewModel) {
-        viewModels.put("view-model-${viewModels.keys().size}", viewModel)
+        return viewModels.keep(
+            SettingsViewModel(
+                repository,
+                BackupFileStore(context.contentResolver, context.packageName),
+                CalendarExporter(repository, CalendarFileStore(context), clock),
+                clock,
+                backupStatus,
+            ),
+        )
     }
 
     /** Nordrhein-Westfalen, 30 days and 10 carried over until 31 March 2027, a few marks. */
@@ -122,7 +119,7 @@ class PlannerFixture(
     fun date(text: String): LocalDate = LocalDate.parse(text)
 
     fun close() {
-        viewModels.clear()
+        viewModels.clearAndWait()
         queries.awaitIdle()
         database.close()
         queries.shutdown()

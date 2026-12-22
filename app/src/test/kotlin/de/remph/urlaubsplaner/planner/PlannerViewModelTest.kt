@@ -3,7 +3,6 @@
 
 package de.remph.urlaubsplaner.planner
 
-import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.remph.urlaubsplaner.core.backup.BackupHint
 import de.remph.urlaubsplaner.core.balance.DayMark
@@ -30,32 +29,11 @@ import java.time.YearMonth
 @RunWith(AndroidJUnit4::class)
 class PlannerViewModelTest {
     private var fixture = PlannerFixture()
-    private val viewModels = ViewModelStore()
 
-    // Cleared first: that cancels the ViewModel's coroutines before the database closes.
     @After
-    fun close() {
-        viewModels.clear()
-        fixture.close()
-    }
+    fun close() = fixture.close()
 
-    private fun viewModel(): PlannerViewModel {
-        val model = fixture.viewModel()
-        viewModels.put("planner", model)
-        return model
-    }
-
-    // Also cleared in close(): one left running queries the closed database and the exception
-    // fails whichever test runs next (UncaughtExceptionsBeforeTest).
-    private var withClock = 0
-
-    private fun viewModelWith(clock: java.time.Clock) =
-        PlannerViewModel(
-            fixture.repository,
-            lazyOf(fixture.schoolHolidays),
-            clock,
-            fixture.backupStatus,
-        ).also { viewModels.put("planner-with-clock-${withClock++}", it) }
+    private fun viewModel(): PlannerViewModel = fixture.viewModel()
 
     /** Room reports from its own threads, so a value arrives a moment after the change. */
     private fun <T : Any> await(
@@ -253,8 +231,7 @@ class PlannerViewModelTest {
     @Test
     fun `no backup hint while nothing is marked, however long the app has run`() {
         val clock = SteppingClock(fixture.clock)
-        val model = viewModelWith(clock)
-        viewModels.put("planner", model)
+        val model = fixture.viewModel(clock)
         val seen = mutableListOf<Any?>()
         runBlocking {
             val job =
@@ -275,8 +252,7 @@ class PlannerViewModelTest {
     fun `never saved days get the hint 14 days after the first look, and a backup ends it`() {
         fixture.fill()
         val clock = SteppingClock(fixture.clock)
-        val model = viewModelWith(clock)
-        viewModels.put("planner", model)
+        val model = fixture.viewModel(clock)
         val seen = mutableListOf<BackupHint?>()
         val job = kotlinx.coroutines.GlobalScope.launch { model.backupHint.collect { seen += it } }
         try {
@@ -324,8 +300,7 @@ class PlannerViewModelTest {
     @Test
     fun `showToday goes back to the current month and keeps the mode`() {
         val clock = SteppingClock(fixture.clock)
-        val model = viewModelWith(clock)
-        viewModels.put("planner", model)
+        val model = fixture.viewModel(clock)
 
         model.showMonth(YearMonth.of(2027, 9))
         model.showToday()
@@ -405,8 +380,7 @@ class PlannerViewModelTest {
     @Test
     fun `a shortcut uses the date of today even when the app stayed in memory since yesterday`() {
         val clock = SteppingClock(fixture.clock)
-        val model = viewModelWith(clock)
-        viewModels.put("planner", model)
+        val model = fixture.viewModel(clock)
         clock.today = "2028-01-02"
 
         model.openShortcut(CalendarShortcut.MARK_TODAY)
@@ -419,8 +393,7 @@ class PlannerViewModelTest {
     fun `the overview follows the date after refreshToday`() {
         fixture.fill()
         val clock = SteppingClock(fixture.clock)
-        val model = viewModelWith(clock)
-        viewModels.put("planner", model)
+        val model = fixture.viewModel(clock)
         assertEquals(fixture.date("2027-03-10"), await(model.overview) { it.balance != null }.today)
 
         // Past Verfall day and into the next year while the app stayed in memory.
