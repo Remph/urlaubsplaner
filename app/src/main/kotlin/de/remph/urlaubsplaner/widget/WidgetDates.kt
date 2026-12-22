@@ -12,15 +12,15 @@ import java.util.Locale
  * it has no year, one in another year gets it, because "14.01." in December means next January.
  */
 object WidgetDates {
-    /** "14.04.", the same in German and English. */
+    /** "14.04.", the same in German and English; the fixed locale keeps the digits 0 to 9. */
     fun short(
         date: LocalDate,
         year: Int,
     ): String =
         if (date.year == year) {
-            "%02d.%02d.".format(date.dayOfMonth, date.monthValue)
+            "%02d.%02d.".format(Locale.ROOT, date.dayOfMonth, date.monthValue)
         } else {
-            "%02d.%02d.%d".format(date.dayOfMonth, date.monthValue, date.year)
+            "%02d.%02d.%d".format(Locale.ROOT, date.dayOfMonth, date.monthValue, date.year)
         }
 
     /**
