@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.os.LocaleList
 import android.view.View
@@ -77,6 +78,15 @@ class ThirdLanguageTest {
             .onNodeWithText(text)
             .fetchSemanticsNode()
             .boundsInRoot.left
+
+    /**
+     * The month view counts a dragged finger's column from the left, and there is no language here
+     * that runs the other way.
+     */
+    @Test
+    fun `the app never mirrors its layout`() {
+        assertEquals(0, app.applicationInfo.flags and ApplicationInfo.FLAG_SUPPORTS_RTL)
+    }
 
     @Test
     @Config(qualifiers = "tr")
