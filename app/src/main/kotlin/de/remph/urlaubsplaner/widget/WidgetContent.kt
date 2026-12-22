@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Build
+import android.text.style.TextAppearanceSpan
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
@@ -96,7 +97,7 @@ fun WidgetContent(
                     model,
                     palette,
                     tier,
-                    wideSizes(model, tier, size, fontScale, padding.first),
+                    wideSizes(context, model, tier, size, fontScale, padding.first),
                     showYear(size, fontScale),
                     tier != WideTier.MINIMAL || showTripCost(size, fontScale),
                     model.tripCost?.let { tripCostSize(size, fontScale, padding.first, it) },
@@ -195,6 +196,7 @@ private class WideSizes(
 )
 
 private fun wideSizes(
+    context: Context,
     model: WidgetModel.Status,
     tier: WideTier,
     size: DpSize,
@@ -202,8 +204,8 @@ private fun wideSizes(
     padding: Dp,
 ): WideSizes {
     val full = tier == WideTier.FULL
-    val normal = emWidth(Typeface.DEFAULT)
-    val bold = emWidth(Typeface.DEFAULT_BOLD)
+    val normal = emWidth(context, 400)
+    val bold = emWidth(context, 700)
     val unit = if (showYear(size, fontScale)) model.unitWithYear else model.unit
     return WideSizes(
         number =
@@ -334,12 +336,21 @@ private fun Number(
     )
 }
 
-/** The width of a text at a size of 1 in the phone's own font, the one the launcher draws with. */
-private fun emWidth(typeface: Typeface): (String) -> Float {
+/**
+ * The width of a text at a size of 1. Glance draws every text in the font of the phone's
+ * DeviceDefault style, which many phones replace with their own (Google Sans on a Pixel, up to a
+ * tenth wider in bold than Roboto); [Typeface.DEFAULT] can be another one.
+ */
+private fun emWidth(
+    context: Context,
+    weight: Int,
+): (String) -> Float {
+    val phone = TextAppearanceSpan(context, android.R.style.TextAppearance_DeviceDefault)
+    val font = phone.typeface ?: Typeface.create(phone.family, Typeface.NORMAL)
     // Measured large and scaled down: a paint rounds the widths of small letters.
     val paint =
         Paint().apply {
-            this.typeface = typeface
+            typeface = Typeface.create(font, weight, false)
             textSize = 100f
         }
     return { paint.measureText(it) / paint.textSize }

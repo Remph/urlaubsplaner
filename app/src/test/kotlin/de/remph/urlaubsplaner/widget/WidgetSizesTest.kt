@@ -4,6 +4,9 @@
 package de.remph.urlaubsplaner.widget
 
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.text.style.TextAppearanceSpan
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -20,6 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
 
 /**
  * The widgets drawn at the smallest cells the launcher can give: no text may be cut
@@ -377,6 +381,43 @@ class WidgetSizesTest {
     @Config(qualifiers = "en-xxhdpi", fontScale = 2f)
     fun `the English trip date is whole at a 200 percent font`() {
         assertTripsAreWhole(englishTrips, listOf(200, 280))
+    }
+
+    /**
+     * Many phones draw the widget in a font of their own, wider than the default one. A serif font
+     * stands in for it here, under the name the phone's DeviceDefault style asks for.
+     */
+    private fun withPhoneFont(block: () -> Unit) {
+        val fonts =
+            ReflectionHelpers.getStaticField<MutableMap<String, Typeface>>(
+                Typeface::class.java,
+                "sSystemFontMap",
+            )
+        val family =
+            checkNotNull(
+                TextAppearanceSpan(context, android.R.style.TextAppearance_DeviceDefault).family,
+            )
+        val before = checkNotNull(fonts[family])
+        val wide = Typeface.create("serif", Typeface.NORMAL)
+        val paint = Paint().apply { textSize = 100f }
+        val normalWidth = paint.apply { typeface = Typeface.DEFAULT_BOLD }.measureText("September")
+        val wideWidth =
+            paint
+                .apply { typeface = Typeface.create(wide, Typeface.BOLD) }
+                .measureText("September")
+        assertTrue("$wideWidth, $normalWidth", wideWidth > normalWidth * 1.05f)
+        fonts[family] = wide
+        try {
+            block()
+        } finally {
+            fonts[family] = before
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 1.3f)
+    fun `the trip date is whole in a phone's own wider font`() {
+        withPhoneFont { assertTripsAreWhole(germanTrips, listOf(200)) }
     }
 
     /** The number and what it counts are whole: "31…" would be read as 31. */

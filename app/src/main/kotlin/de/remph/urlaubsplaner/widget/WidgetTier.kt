@@ -242,8 +242,15 @@ private fun fittingSize(
     normal: TextUnit,
 ): TextUnit {
     val fitting = room * MEASURED_MARGIN / (emWidth * scale)
-    return minOf(normal.value, maxOf(fitting, FIGURES_MIN_DP / scale)).sp
+    return minOf(normal.value, maxOf(fitting, MEASURED_MIN_DP / scale)).sp
 }
+
+/**
+ * The smallest a measured text gets on the screen, in dp. Lower than [FIGURES_MIN_DP], because
+ * these texts are never left out: in a wide font like Google Sans the longest date has room for a
+ * little over 9 dp in the narrowest widget, and a small year reads better than none.
+ */
+private const val MEASURED_MIN_DP = 9f
 
 /** The launcher draws the text, perhaps in the phone's bold-text setting, which is a little wider. */
 private const val MEASURED_MARGIN = 0.96f

@@ -147,9 +147,9 @@ class WidgetTierTest {
     }
 
     @Test
-    fun `the trip date does not fall under 10 dp on the screen`() {
-        assertEquals(10f, dateSize(size(120, 260), 1f, "aaaaaaaaaaaaaaa"), 0.01f)
-        assertEquals(5f, dateSize(size(120, 260), 2f, "aaaaaaaaaaaaaaa"), 0.01f)
+    fun `the trip date does not fall under 9 dp on the screen`() {
+        assertEquals(9f, dateSize(size(120, 260), 1f, "aaaaaaaaaaaaaaa"), 0.01f)
+        assertEquals(4.5f, dateSize(size(120, 260), 2f, "aaaaaaaaaaaaaaa"), 0.01f)
     }
 
     @Test
