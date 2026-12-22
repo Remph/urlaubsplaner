@@ -85,6 +85,16 @@ class AppRootTest {
             compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
 
+    /**
+     * Fills the database and waits until the calendar's year has the Land. The ViewModel read the
+     * empty database first; a "Heute eintragen" request that came before Room's update saw a
+     * calendar without a Land, was taken, and the sheet never opened.
+     */
+    private fun fillAndWaitForLand() {
+        fixture.fill()
+        compose.waitUntil(15_000) { planner.calendarView(2027).value?.hasLand == true }
+    }
+
     @Test
     @Config(qualifiers = "de")
     fun `the app starts on the overview with three tabs and asks for the Land`() {
@@ -324,7 +334,7 @@ class AppRootTest {
     @Test
     @Config(qualifiers = "de")
     fun `the Heute eintragen shortcut opens the sheet for today, once`() {
-        fixture.fill()
+        fillAndWaitForLand()
 
         request = TabRequest(Tab.CALENDAR, CalendarShortcut.MARK_TODAY)
 
@@ -339,7 +349,7 @@ class AppRootTest {
     @Test
     @Config(qualifiers = "de")
     fun `the sheet of the Heute eintragen shortcut stays closed at a later visit`() {
-        fixture.fill()
+        fillAndWaitForLand()
         request = TabRequest(Tab.CALENDAR, CalendarShortcut.MARK_TODAY)
         waitForText("Mittwoch, 10. März 2027")
         compose.onNodeWithText("Ganzer Tag").assertIsDisplayed()

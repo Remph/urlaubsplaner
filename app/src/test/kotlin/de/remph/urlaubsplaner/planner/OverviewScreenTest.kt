@@ -304,12 +304,21 @@ class OverviewScreenTest {
         show("2027: Tage übrig")
         compose.onNodeWithText("Davon genehmigt", substring = true).assertDoesNotExist()
 
+        // First a granted day, so the line is there to go: waiting for "no line" right away would
+        // pass before the granted day reached the screen, and the line would show up after the wait.
+        runBlocking { fixture.repository.setGranted(listOf(fixture.date("2027-03-15")), true) }
+        compose.waitUntil(15_000) {
+            compose
+                .onAllNodesWithText("Davon genehmigt: 1 Tag", substring = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+
         runBlocking {
-            fixture.repository.setGranted(listOf(fixture.date("2027-03-15")), true)
             fixture.repository.saveSettings(UserSettings(land = Bundesland.NORDRHEIN_WESTFALEN))
         }
         // The settings reach the screen through Room's flow: wait for the line to go.
-        compose.waitUntil(5_000) {
+        compose.waitUntil(15_000) {
             compose
                 .onAllNodesWithText("Davon genehmigt", substring = true)
                 .fetchSemanticsNodes()

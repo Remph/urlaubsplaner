@@ -104,4 +104,19 @@ class WidgetTierTest {
         val large = figuresSize(size(360, 260), 2f, 16.dp, figures)!!
         assertTrue(large.value * 2f >= 10f)
     }
+
+    @Test
+    fun `the trip cost keeps its size where it fits`() {
+        assertEquals(12f, tripCostSize(size(360, 200), 1f, 16.dp, "4 Urlaubstage")!!.value, 0f)
+        assertEquals(12f, tripCostSize(DpSize.Zero, 2f, 16.dp, "4 Urlaubstage")!!.value, 0f)
+    }
+
+    @Test
+    fun `the trip cost shrinks so that it fits and drops out when that would be too small`() {
+        // The narrow widget at 200 %: smaller in sp, but not under 10 dp on the screen.
+        val narrow = tripCostSize(size(320, 260), 2f, 16.dp, "4 Urlaubstage")!!
+        assertTrue(narrow.value < 12f)
+        assertTrue(narrow.value * 2f >= 10f)
+        assertEquals(null, tripCostSize(size(200, 260), 2f, 12.dp, "12,5 Urlaubstage"))
+    }
 }

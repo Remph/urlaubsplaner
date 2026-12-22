@@ -113,7 +113,9 @@ reporting ready and lists each command with its result in the PR description
 (`.github/pull_request_template.md`); say plainly which checks could not run and why. A review reads
 the GitHub run and runs the checks again. Device tests (`connectedDebugAndroidTest`) need an
 emulator and stay on the maintainer's PC. A docs-only PR says "no code, no checks" (the GitHub run
-still happens). The workflow has no secrets and builds no release.
+still happens). The workflow has no secrets and builds no release. It runs Gradle with
+`--init-script gradle/ci-mirror.init.gradle.kts`, which takes every Maven Central download to
+Google's mirror (Maven Central answers 429 to GitHub's runners now and then).
 
 ## Reviews
 - Every code feature or fix gets an independent review in a new thread before the maintainer merges

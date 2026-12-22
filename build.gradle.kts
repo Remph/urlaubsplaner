@@ -11,8 +11,9 @@ allprojects {
         google()
         // Robolectric's Android images (about 150 MB each, app/build.gradle.kts) come from Google's
         // mirror of Maven Central: Maven Central answered 429 Too Many Requests for them on
-        // GitHub's runners, both to Robolectric and to Gradle. Only these come from
-        // the mirror; everything else stays on Maven Central.
+        // GitHub's runners, both to Robolectric and to Gradle. Only these come from the mirror
+        // everywhere; everything else stays on Maven Central, except in the GitHub check, whose
+        // init script takes all of Maven Central to the mirror (gradle/ci-mirror.init.gradle.kts).
         exclusiveContent {
             forRepository {
                 maven("https://maven-central.storage-download.googleapis.com/maven2") {
