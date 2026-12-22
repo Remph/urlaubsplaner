@@ -68,8 +68,9 @@ GPL-3.0-or-later, widget colour fix): its scope is the "After 0.11.0" list in th
 backup change (database version 4, backup format unchanged).
 
 Language (the maintainer, 2026-10-25): the app language is a setting, not only the system language: System
-(default), Deutsch, English. If the system language is neither, German applies (the default
-resources). Plan: `androidx.appcompat` `AppCompatDelegate.setApplicationLocales()` (works back to
+(default), Deutsch, English. With System the first German or English language in the phone's list
+decides, else German (the default resources); how this is done for the screens, the widget and
+the calendar file is under "Language" in the M3 section. Plan: `androidx.appcompat` `AppCompatDelegate.setApplicationLocales()` (works back to
 Android 11), `autoStoreLocales` so it is remembered below Android 13, and a `localeConfig` so
 Android 13+ lists the app in the system's per-app language settings. To check when building:
 whether the activity must extend `AppCompatActivity`, and how the widget and ICS export get the
@@ -221,9 +222,17 @@ Brückentage in both.
   written before it still restore; `formatVersion` stays 1 because there was no release yet.
 - Amounts are typed and shown with the language's decimal separator (`AmountText`: "12,5" in
   German, "12.5" in English, both accepted when typing, only half steps, 0 to 366). The Verfall
-  day is typed as `TT.MM.`.
+  day is typed as `TT.MM.`, a comma works too. Arabic and Persian digits are read as 0 to 9.
 - Language: `AppCompatDelegate.setApplicationLocales`, remembered by `AppLocalesMetadataHolderService`
   below Android 13, listed by `locales_config.xml` on Android 13+. Not in the database or backup.
+  One rule everywhere (`IcsLanguage.firstSupported`): the first German or English language in the
+  phone's list, else German. Two things make the screens follow it. `localeFilters` keeps the
+  libraries' other languages out of the APK; with them Android took the app for one that speaks
+  Turkish and never looked at English in second place. And both activities wrap their context with
+  `withAppLanguage()`, so on a phone with neither language the dates, digits and direction are
+  German like the texts. A new activity needs the same line in `attachBaseContext`.
+- The app does not support right-to-left layouts (`supportsRtl="false"`): it has no such language, and
+  the drag in the month view counts the columns from the left.
 - Backup: `CreateDocument` with `BackupFile.fileName(today)` and `OpenDocument` for any file type
   (a hand-saved file does not always keep its type). Import reads and checks first, then, unless
   the app is empty, asks "Jetzt in der App: ... In der Datei: ... wird ersetzt". Errors: not a

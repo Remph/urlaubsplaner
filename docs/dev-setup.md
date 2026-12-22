@@ -45,7 +45,7 @@ place, so it is the one used here. Both can be installed side by side.
 - One unit test is skipped on Windows (`CalendarExporterTest`, "opening writes a cache file..."):
   androidx.core's `FileProvider` looks for the path separator '/' only. The skip is
   `assumeUnixPaths()` in `app/src/test/.../WindowsPaths.kt`; the test still runs in the cloud.
-  Expect `255 passed, 1 skipped` for `:app:testDebugUnitTest`.
+  Expect 1 skipped and 0 failed for `:app:testDebugUnitTest`.
 - Android Studio may create `gradle/gradle-daemon-jvm.properties` (untracked). It is not part of
   the repo, do not commit it: `git add -A` is risky, add files by name.
 - Never add two files whose names differ only in case (Windows is case-insensitive); `CLAUDE.md` has the rule.
