@@ -199,9 +199,17 @@ class SettingsViewModel(
         )
     }
 
-    /** Reads the date again; the screen calls it when the app comes back to the front. */
+    /**
+     * Reads the date again; the screen calls it when the app comes back to the front. When the year
+     * has turned, a page that showed the old current year moves on with it: the list would go on
+     * showing last year, and the numbers of the new year would be typed into the old one. A year the
+     * user has stepped to stays.
+     */
     fun refreshYear() {
-        thisYear.value = LocalDate.now(clock).year
+        val before = thisYear.value
+        val now = LocalDate.now(clock).year
+        thisYear.value = now
+        selectedYear.compareAndSet(before, now)
     }
 
     // Settings: saved at once.

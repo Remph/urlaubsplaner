@@ -154,6 +154,42 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the list moves to the new year when the year turns while it shows the current one`() {
+        val moving = MovableClock("2026-12-31T10:00:00Z")
+        val vm = viewModel(moving)
+        assertEquals(2026, vm.await().year)
+        vm.editDays("28")
+        vm.await { it.form.typedDays == "28" }
+
+        moving.set("2027-01-01T10:00:00Z")
+        vm.refreshYear()
+
+        // Before, the list still said "Urlaub 2026" and the new numbers were typed into 2026.
+        assertNull(vm.await { it.year == 2027 }.form.typedDays)
+        // Text that was typed for the old year and not saved is still there, one step back.
+        vm.selectYear(2026)
+        assertEquals("28", vm.await { it.year == 2026 }.form.typedDays)
+    }
+
+    @Test
+    fun `a year the user has stepped to stays when the year turns`() {
+        val moving = MovableClock("2026-12-31T10:00:00Z")
+        val vm = viewModel(moving)
+        vm.await()
+        vm.selectYear(2024)
+        vm.await { it.year == 2024 }
+
+        moving.set("2027-01-01T10:00:00Z")
+        vm.refreshYear()
+
+        assertEquals(2027, vm.currentYear)
+        assertEquals(2024, vm.await().year)
+        // The same date again (every return to the app) moves nothing either.
+        vm.refreshYear()
+        assertEquals(2024, vm.await().year)
+    }
+
+    @Test
     fun `choosing a Land saves it`() {
         val vm = viewModel()
         vm.await()
