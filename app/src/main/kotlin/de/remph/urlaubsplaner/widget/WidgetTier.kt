@@ -169,12 +169,91 @@ internal fun tripCostSize(
 ): TextUnit? {
     if (!size.known() || cost.isEmpty()) return FIGURES_SP.sp
     val scale = textScale(fontScale)
-    // The two columns share the width less the padding and the divider; the trip's has a gap.
-    val room = (size.width.value - 2 * horizontalPadding.value - DIVIDER_DP) / 2f - TRIP_GAP_DP
+    val room = tripRoom(size, horizontalPadding)
     val wanted = cost.length * FIGURES_SP * FIGURE_EM * scale
     val sp = FIGURES_SP * minOf(1f, room / wanted)
     return if (sp * scale >= FIGURES_MIN_DP) sp.sp else null
 }
+
+/** The number and the trip share the width less the padding and the divider. */
+private fun columnRoom(
+    size: DpSize,
+    horizontalPadding: Dp,
+) = (size.width.value - 2 * horizontalPadding.value - DIVIDER_DP) / 2f
+
+private fun tripRoom(
+    size: DpSize,
+    horizontalPadding: Dp,
+) = columnRoom(size, horizontalPadding) - TRIP_GAP_DP
+
+/**
+ * The size of a line in the number's column (the number or what it counts): [normal] when it
+ * fits, smaller when it would not. "31,5" ended in "31…" in the narrow widget at a 200 % font,
+ * which reads as another number. [emWidth] as in [twoLineSize].
+ */
+internal fun oneLineSize(
+    size: DpSize,
+    fontScale: Float,
+    horizontalPadding: Dp,
+    text: String,
+    normal: TextUnit,
+    emWidth: (String) -> Float,
+): TextUnit {
+    if (!size.known() || text.isEmpty()) return normal
+    val room = columnRoom(size, horizontalPadding)
+    return fittingSize(room, textScale(fontScale), emWidth(text), normal)
+}
+
+/**
+ * The size of a trip text that may take two lines (its label or its date): [normal] when it fits
+ * in the column next to the number, smaller when it would not (in the narrow widget at a large
+ * font the date ended in "…" and lost its year). It is never left out: down to the widget's
+ * declared minimum width every date fits above the floor.
+ *
+ * [emWidth] is the width of a text at a size of 1. It is measured, not estimated by the number of
+ * letters like the lines above: a date has narrow full stops and wide month names, and an estimate
+ * safe for both would push the longest dates under the floor.
+ */
+internal fun twoLineSize(
+    size: DpSize,
+    fontScale: Float,
+    horizontalPadding: Dp,
+    text: String,
+    normal: TextUnit,
+    emWidth: (String) -> Float,
+): TextUnit {
+    if (!size.known() || text.isEmpty()) return normal
+    val words = text.split(' ')
+    // The best place for the line break is the one whose longer line is shortest.
+    val widest =
+        (1..words.size).minOf { first ->
+            maxOf(
+                emWidth(words.take(first).joinToString(" ")),
+                emWidth(words.drop(first).joinToString(" ")),
+            )
+        }
+    return fittingSize(tripRoom(size, horizontalPadding), textScale(fontScale), widest, normal)
+}
+
+private fun fittingSize(
+    room: Float,
+    scale: Float,
+    emWidth: Float,
+    normal: TextUnit,
+): TextUnit {
+    val fitting = room * MEASURED_MARGIN / (emWidth * scale)
+    return minOf(normal.value, maxOf(fitting, MEASURED_MIN_DP / scale)).sp
+}
+
+/**
+ * The smallest a measured text gets on the screen, in dp. Lower than [FIGURES_MIN_DP], because
+ * these texts are never left out: in a wide font like Google Sans the longest date has room for a
+ * little over 9 dp in the narrowest widget, and a small year reads better than none.
+ */
+private const val MEASURED_MIN_DP = 9f
+
+/** The launcher draws the text, perhaps in the phone's bold-text setting, which is a little wider. */
+private const val MEASURED_MARGIN = 0.96f
 
 /** The line between the number and the trip, and the gap after it. */
 internal const val DIVIDER_DP = 1f
