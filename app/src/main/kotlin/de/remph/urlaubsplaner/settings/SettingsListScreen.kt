@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -23,6 +22,7 @@ import de.remph.urlaubsplaner.appearance.ThemeMode
 import de.remph.urlaubsplaner.core.balance.AmountText
 import de.remph.urlaubsplaner.core.holidays.RegionalExtra
 import de.remph.urlaubsplaner.core.holidays.RegionalOptOut
+import de.remph.urlaubsplaner.planner.currentLocale
 import java.util.Locale
 
 /**
@@ -38,7 +38,7 @@ fun SettingsListScreen(
     outerPadding: PaddingValues,
     open: (SettingsPage) -> Unit,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = currentLocale()
     val resources = LocalResources.current
     val context = LocalContext.current
     val appearance by appearanceStore.state.collectAsStateWithLifecycle()

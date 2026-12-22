@@ -3,6 +3,7 @@
 
 package de.remph.urlaubsplaner
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -24,6 +25,9 @@ import de.remph.urlaubsplaner.ui.TabRequest
 class MainActivity : AppCompatActivity() {
     // The tab the widget asked for (singleTask: a tap on the widget reaches a running app here).
     private var tabRequest by mutableStateOf<TabRequest?>(null)
+
+    override fun attachBaseContext(newBase: Context) =
+        super.attachBaseContext(newBase.withAppLanguage())
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

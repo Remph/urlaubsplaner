@@ -33,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +43,7 @@ import de.remph.urlaubsplaner.R
 import de.remph.urlaubsplaner.core.balance.AmountText
 import de.remph.urlaubsplaner.core.balance.VacationDays
 import de.remph.urlaubsplaner.core.balance.YearEntitlement
+import de.remph.urlaubsplaner.planner.currentLocale
 import java.time.MonthDay
 
 /** The vacation of one year: a year stepper, three fields, Speichern, and the carry-over option. */
@@ -54,7 +54,7 @@ fun VacationPage(
     outerPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = currentLocale()
     val form = ui.form
     SettingsPageFrame(stringResource(R.string.section_vacation), outerPadding, onBack) {
         val previous = stringResource(R.string.year_previous)

@@ -5,6 +5,7 @@ package de.remph.urlaubsplaner.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -21,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import de.remph.urlaubsplaner.UrlaubsplanerApp
 import de.remph.urlaubsplaner.appearance.UrlaubsplanerTheme
+import de.remph.urlaubsplaner.withAppLanguage
 import kotlinx.coroutines.launch
 
 /**
@@ -35,6 +37,9 @@ class WidgetConfigActivity : AppCompatActivity() {
         val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)?.provider
         return provider != null && WIDGET_RECEIVERS.any { provider == ComponentName(this, it) }
     }
+
+    override fun attachBaseContext(newBase: Context) =
+        super.attachBaseContext(newBase.withAppLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
