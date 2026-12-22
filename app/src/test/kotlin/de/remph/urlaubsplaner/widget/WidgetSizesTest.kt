@@ -46,11 +46,12 @@ class WidgetSizesTest {
         figures: List<String> = germanFigures,
         cost: String = "4 Urlaubstage",
         trip: Trip = Trip("Nächster Urlaub", "30. März – 2. April"),
+        balance: Pair<String, String> = "31,5" to "Tage übrig",
     ) = WidgetModel.Status(
-        number = "31,5",
+        number = balance.first,
         overbooked = false,
-        unit = "Tage übrig",
-        unitWithYear = "Tage übrig 2027",
+        unit = balance.second,
+        unitWithYear = "${balance.second} 2027",
         summary = "Nächster Urlaub 30.03.",
         tripLabel = trip.label,
         tripWhen = trip.date,
@@ -68,6 +69,7 @@ class WidgetSizesTest {
         figures: List<String> = germanFigures,
         cost: String = "4 Urlaubstage",
         trip: Trip = Trip("Nächster Urlaub", "30. März – 2. April"),
+        balance: Pair<String, String> = "31,5" to "Tage übrig",
     ): View {
         val density = context.resources.displayMetrics.density
         val views =
@@ -75,7 +77,7 @@ class WidgetSizesTest {
                 renderer.render(
                     context,
                     DpSize(width.dp, height.dp),
-                    WidgetSnapshot(model(warned, figures, cost, trip), WidgetStyle()),
+                    WidgetSnapshot(model(warned, figures, cost, trip, balance), WidgetStyle()),
                     layout,
                 )
             }
@@ -314,7 +316,7 @@ class WidgetSizesTest {
             Trip("Next vacation", "No vacation planned yet", hasCost = false),
         )
 
-    /** The trip's label and date are whole in every width a 4x2 cell has, whatever the height. */
+    /** Nothing is cut in any width a 4x2 cell has: not the number, not the trip's label or date. */
     private fun assertTripsAreWhole(
         trips: List<Trip>,
         heights: List<Int>,
@@ -327,11 +329,7 @@ class WidgetSizesTest {
                     val place = "$width x $height"
 
                     assertEquals(place, emptyList<String>(), clipped(host))
-                    assertEquals(
-                        place,
-                        emptyList<String>(),
-                        ellipsized(host).filter { trip.label in it || trip.date in it },
-                    )
+                    assertEquals(place, emptyList<String>(), ellipsized(host))
                     assertTrue(place, shown(host).containsAll(listOf(trip.label, trip.date)))
                 }
             }
@@ -379,5 +377,52 @@ class WidgetSizesTest {
     @Config(qualifiers = "en-xxhdpi", fontScale = 2f)
     fun `the English trip date is whole at a 200 percent font`() {
         assertTripsAreWhole(englishTrips, listOf(200, 280))
+    }
+
+    /** The number and what it counts are whole: "31…" would be read as 31. */
+    private fun assertNumberIsWhole(
+        fontScale: Float,
+        balances: List<Pair<String, String>>,
+    ) {
+        for (balance in balances) {
+            for (width in listOf(250, 258, 292, 320, 400)) {
+                val height = (150 * fontScale).toInt()
+                val host =
+                    cell(WidgetLayout.BIG, width, height, warned = false, balance = balance)
+
+                assertEquals("$width", emptyList<String>(), clipped(host))
+                assertEquals("$width", emptyList<String>(), ellipsized(host))
+                assertTrue("$width", balance.first in shown(host))
+            }
+        }
+    }
+
+    private val germanBalances =
+        listOf("31,5" to "Tage übrig", "−12,5" to "überbucht", "100,5" to "Tage übrig")
+    private val englishBalances =
+        listOf("31.5" to "days left", "−12.5" to "overbooked", "100.5" to "days left")
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi")
+    fun `the wide widget's number is whole at the normal font`() {
+        assertNumberIsWhole(1f, germanBalances)
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 1.3f)
+    fun `the wide widget's number is whole at a 130 percent font`() {
+        assertNumberIsWhole(1.3f, germanBalances)
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 2f, sdk = [32])
+    fun `the wide widget's number is whole at a 200 percent font`() {
+        assertNumberIsWhole(2f, germanBalances)
+    }
+
+    @Test
+    @Config(qualifiers = "en-xxhdpi", fontScale = 2f, sdk = [32])
+    fun `the English wide widget's number is whole at a 200 percent font`() {
+        assertNumberIsWhole(2f, englishBalances)
     }
 }

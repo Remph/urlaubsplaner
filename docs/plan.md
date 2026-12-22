@@ -348,8 +348,9 @@ folder); the logic is `:core.widget.WidgetStatus` (unit-tested), the rest is `:a
   the next trip as a range with its cost and "Genommen, Geplant, Anspruch" (Anspruch = entitlement
   plus Resturlaub), which the warning "3 Tage Resturlaub verfallen am 31.03." replaces while
   Resturlaub is about to expire (same rule as the overview card). The figures line shrinks in sp so that all three
-  fit next to each other (`figuresSize`), and is left out when that would be under 10 dp on the screen. The trip's label and date shrink to two
-  lines of their column (`twoLineSize`), measured in the phone's font, and are never left out. Overbooked shows a negative
+  fit next to each other (`figuresSize`), and is left out when that would be under 10 dp on the screen. The number and its unit
+  shrink to one line of their column (`oneLineSize`), the trip's label and date to two (`twoLineSize`); both are
+  measured in the phone's font and never left out. Overbooked shows a negative
   number in the error colour. Receivers: `UrlaubsplanerWidgetReceiver` (small; the name stays, so
   a widget placed before the split keeps working and shows the small layout) and
   `UrlaubsplanerBigWidgetReceiver`; both share one setup screen, which finds the kind of widget by

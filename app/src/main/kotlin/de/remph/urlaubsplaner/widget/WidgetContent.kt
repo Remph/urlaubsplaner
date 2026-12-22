@@ -9,6 +9,8 @@ import android.graphics.Typeface
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -94,22 +96,7 @@ fun WidgetContent(
                     model,
                     palette,
                     tier,
-                    twoLineSize(
-                        size,
-                        fontScale,
-                        padding.first,
-                        model.tripLabel,
-                        11.sp,
-                        emWidth(Typeface.DEFAULT),
-                    ),
-                    twoLineSize(
-                        size,
-                        fontScale,
-                        padding.first,
-                        model.tripWhen,
-                        if (tier == WideTier.FULL) 17.sp else 15.sp,
-                        emWidth(Typeface.DEFAULT_BOLD),
-                    ),
+                    wideSizes(model, tier, size, fontScale, padding.first),
                     showYear(size, fontScale),
                     tier != WideTier.MINIMAL || showTripCost(size, fontScale),
                     model.tripCost?.let { tripCostSize(size, fontScale, padding.first, it) },
@@ -199,13 +186,41 @@ private fun NumberOnlyStatus(
     }
 }
 
+/** The text sizes of the two columns of the wide widget. */
+private class WideSizes(
+    val number: androidx.compose.ui.unit.TextUnit,
+    val unit: androidx.compose.ui.unit.TextUnit,
+    val tripLabel: androidx.compose.ui.unit.TextUnit,
+    val tripWhen: androidx.compose.ui.unit.TextUnit,
+)
+
+private fun wideSizes(
+    model: WidgetModel.Status,
+    tier: WideTier,
+    size: DpSize,
+    fontScale: Float,
+    padding: Dp,
+): WideSizes {
+    val full = tier == WideTier.FULL
+    val normal = emWidth(Typeface.DEFAULT)
+    val bold = emWidth(Typeface.DEFAULT_BOLD)
+    val unit = if (showYear(size, fontScale)) model.unitWithYear else model.unit
+    return WideSizes(
+        number =
+            oneLineSize(size, fontScale, padding, model.number, if (full) 40.sp else 32.sp, bold),
+        unit = oneLineSize(size, fontScale, padding, unit, 12.sp, normal),
+        tripLabel = twoLineSize(size, fontScale, padding, model.tripLabel, 11.sp, normal),
+        tripWhen =
+            twoLineSize(size, fontScale, padding, model.tripWhen, if (full) 17.sp else 15.sp, bold),
+    )
+}
+
 @Composable
 private fun WideStatus(
     model: WidgetModel.Status,
     palette: WidgetPalette,
     tier: WideTier,
-    labelSize: androidx.compose.ui.unit.TextUnit,
-    dateSize: androidx.compose.ui.unit.TextUnit,
+    sizes: WideSizes,
     showYear: Boolean,
     showCost: Boolean,
     costSize: androidx.compose.ui.unit.TextUnit?,
@@ -220,10 +235,10 @@ private fun WideStatus(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
-                Number(model, palette, if (tier == WideTier.FULL) 40.sp else 32.sp)
+                Number(model, palette, sizes.number)
                 Text(
                     if (showYear) model.unitWithYear else model.unit,
-                    style = textStyle(palette, 12.sp) { it.muted },
+                    style = textStyle(palette, sizes.unit) { it.muted },
                     maxLines = 1,
                 )
             }
@@ -239,12 +254,12 @@ private fun WideStatus(
                 // line next to the number.
                 Text(
                     model.tripLabel,
-                    style = textStyle(palette, labelSize) { it.muted },
+                    style = textStyle(palette, sizes.tripLabel) { it.muted },
                     maxLines = 2,
                 )
                 Text(
                     model.tripWhen,
-                    style = textStyle(palette, dateSize, FontWeight.Bold) { it.ink },
+                    style = textStyle(palette, sizes.tripWhen, FontWeight.Bold) { it.ink },
                     maxLines = 2,
                 )
                 if (model.tripCost != null && showCost && costSize != null) {

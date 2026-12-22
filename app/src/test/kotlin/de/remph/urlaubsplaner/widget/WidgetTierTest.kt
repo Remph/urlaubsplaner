@@ -151,4 +151,19 @@ class WidgetTierTest {
         assertEquals(10f, dateSize(size(120, 260), 1f, "aaaaaaaaaaaaaaa"), 0.01f)
         assertEquals(5f, dateSize(size(120, 260), 2f, "aaaaaaaaaaaaaaa"), 0.01f)
     }
+
+    @Test
+    fun `the number shrinks so that it fits its column`() {
+        fun numberSize(
+            size: DpSize,
+            fontScale: Float,
+        ) = oneLineSize(size, fontScale, 16.dp, "31,5", 40.sp) { it.length * 0.5f }.value
+
+        assertEquals(40f, numberSize(size(258, 260), 1f), 0f)
+        assertEquals(40f, numberSize(DpSize.Zero, 2f), 0f)
+        // Column: (258 - 32 - 1) / 2 = 112.5 dp, the number is two em wide.
+        val narrow = numberSize(size(258, 260), 2f)
+        assertTrue(narrow < 40f)
+        assertTrue(narrow * 2f * 2 <= 112.5f)
+    }
 }
