@@ -32,21 +32,29 @@ class WidgetSizesTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val renderer = WidgetRenderer()
 
+    /** The texts about the trip: what it is, and when. On vacation and without a trip no cost. */
+    private data class Trip(
+        val label: String,
+        val date: String,
+        val hasCost: Boolean = true,
+    )
+
     private val germanFigures = listOf("Genommen 8", "Geplant 5,5", "Anspruch 26")
 
     private fun model(
         warned: Boolean,
         figures: List<String> = germanFigures,
         cost: String = "4 Urlaubstage",
+        trip: Trip = Trip("Nächster Urlaub", "30. März – 2. April"),
     ) = WidgetModel.Status(
         number = "31,5",
         overbooked = false,
         unit = "Tage übrig",
         unitWithYear = "Tage übrig 2027",
         summary = "Nächster Urlaub 30.03.",
-        tripLabel = "Nächster Urlaub",
-        tripWhen = "30. März – 2. April",
-        tripCost = cost,
+        tripLabel = trip.label,
+        tripWhen = trip.date,
+        tripCost = cost.takeIf { trip.hasCost },
         figures = figures,
         warning = if (warned) "3,5 Tage Resturlaub verfallen am 31.03." else null,
         warningShort = if (warned) "3,5 Tage verfallen am 31.03." else null,
@@ -59,6 +67,7 @@ class WidgetSizesTest {
         warned: Boolean = true,
         figures: List<String> = germanFigures,
         cost: String = "4 Urlaubstage",
+        trip: Trip = Trip("Nächster Urlaub", "30. März – 2. April"),
     ): View {
         val density = context.resources.displayMetrics.density
         val views =
@@ -66,7 +75,7 @@ class WidgetSizesTest {
                 renderer.render(
                     context,
                     DpSize(width.dp, height.dp),
-                    WidgetSnapshot(model(warned, figures, cost), WidgetStyle()),
+                    WidgetSnapshot(model(warned, figures, cost, trip), WidgetStyle()),
                     layout,
                 )
             }
@@ -286,5 +295,89 @@ class WidgetSizesTest {
     fun `the English trip cost is whole at a 200 percent font`() {
         for (width in listOf(250, 320, 360, 400)) assertCostIsWhole(width, 260, "4.5 vacation days")
         assertTrue(assertCostIsWhole(320, 260, "1 vacation day"))
+    }
+
+    private val germanTrips =
+        listOf(
+            Trip("Nächster Urlaub", "15.–18. März 2027"),
+            Trip("Nächster Urlaub", "30. Dezember 2027 – 2. Januar 2028"),
+            // The widest date there is, measured over every range of a year.
+            Trip("Nächster Urlaub", "28. September – 10. November 2027"),
+            Trip("Du bist gerade im Urlaub", "bis 28. September 2027", hasCost = false),
+            Trip("Nächster Urlaub", "Noch kein Urlaub geplant", hasCost = false),
+        )
+    private val englishTrips =
+        listOf(
+            Trip("Next vacation", "15–18 March 2027"),
+            Trip("Next vacation", "28 December 2027 – 10 February 2028"),
+            Trip("You are on vacation now", "until 28 September 2027", hasCost = false),
+            Trip("Next vacation", "No vacation planned yet", hasCost = false),
+        )
+
+    /** The trip's label and date are whole in every width a 4x2 cell has, whatever the height. */
+    private fun assertTripsAreWhole(
+        trips: List<Trip>,
+        heights: List<Int>,
+    ) {
+        for (trip in trips) {
+            for (width in listOf(250, 258, 292, 320, 360, 400)) {
+                for (height in heights) {
+                    val host =
+                        cell(WidgetLayout.BIG, width, height, warned = false, trip = trip)
+                    val place = "$width x $height"
+
+                    assertEquals(place, emptyList<String>(), clipped(host))
+                    assertEquals(
+                        place,
+                        emptyList<String>(),
+                        ellipsized(host).filter { trip.label in it || trip.date in it },
+                    )
+                    assertTrue(place, shown(host).containsAll(listOf(trip.label, trip.date)))
+                }
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi")
+    fun `the trip date is whole at the normal font`() {
+        assertTripsAreWhole(germanTrips, listOf(110, 150))
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 1.3f)
+    fun `the trip date is whole at a 130 percent font`() {
+        assertTripsAreWhole(germanTrips, listOf(150, 200))
+    }
+
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 2f)
+    fun `the trip date is whole at a 200 percent font`() {
+        assertTripsAreWhole(germanTrips, listOf(200, 280))
+    }
+
+    // Up to Android 13 every text is twice as big at 200 %; from Android 14 on large text grows less.
+    @Test
+    @Config(qualifiers = "de-xxhdpi", fontScale = 2f, sdk = [32])
+    fun `the trip date is whole at a 200 percent font on Android 12`() {
+        assertTripsAreWhole(germanTrips, listOf(200, 280))
+    }
+
+    @Test
+    @Config(qualifiers = "en-xxhdpi")
+    fun `the English trip date is whole at the normal font`() {
+        assertTripsAreWhole(englishTrips, listOf(110, 150))
+    }
+
+    @Test
+    @Config(qualifiers = "en-xxhdpi", fontScale = 1.3f)
+    fun `the English trip date is whole at a 130 percent font`() {
+        assertTripsAreWhole(englishTrips, listOf(150, 200))
+    }
+
+    @Test
+    @Config(qualifiers = "en-xxhdpi", fontScale = 2f)
+    fun `the English trip date is whole at a 200 percent font`() {
+        assertTripsAreWhole(englishTrips, listOf(200, 280))
     }
 }

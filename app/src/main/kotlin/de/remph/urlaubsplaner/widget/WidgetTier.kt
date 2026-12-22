@@ -169,12 +169,53 @@ internal fun tripCostSize(
 ): TextUnit? {
     if (!size.known() || cost.isEmpty()) return FIGURES_SP.sp
     val scale = textScale(fontScale)
-    // The two columns share the width less the padding and the divider; the trip's has a gap.
-    val room = (size.width.value - 2 * horizontalPadding.value - DIVIDER_DP) / 2f - TRIP_GAP_DP
+    val room = tripRoom(size, horizontalPadding)
     val wanted = cost.length * FIGURES_SP * FIGURE_EM * scale
     val sp = FIGURES_SP * minOf(1f, room / wanted)
     return if (sp * scale >= FIGURES_MIN_DP) sp.sp else null
 }
+
+/** The two columns share the width less the padding and the divider; the trip's has a gap. */
+private fun tripRoom(
+    size: DpSize,
+    horizontalPadding: Dp,
+) = (size.width.value - 2 * horizontalPadding.value - DIVIDER_DP) / 2f - TRIP_GAP_DP
+
+/**
+ * The size of a trip text that may take two lines (its label or its date): [normal] when it fits
+ * in the column next to the number, smaller when it would not (in the narrow widget at a large
+ * font the date ended in "…" and lost its year). It is never left out: down to the widget's
+ * declared minimum width every date fits above the floor.
+ *
+ * [emWidth] is the width of a text at a size of 1. It is measured, not estimated by the number of
+ * letters like the lines above: a date has narrow full stops and wide month names, and an estimate
+ * safe for both would push the longest dates under the floor.
+ */
+internal fun twoLineSize(
+    size: DpSize,
+    fontScale: Float,
+    horizontalPadding: Dp,
+    text: String,
+    normal: TextUnit,
+    emWidth: (String) -> Float,
+): TextUnit {
+    if (!size.known() || text.isEmpty()) return normal
+    val scale = textScale(fontScale)
+    val words = text.split(' ')
+    // The best place for the line break is the one whose longer line is shortest.
+    val widest =
+        (1..words.size).minOf { first ->
+            maxOf(
+                emWidth(words.take(first).joinToString(" ")),
+                emWidth(words.drop(first).joinToString(" ")),
+            )
+        }
+    val fitting = tripRoom(size, horizontalPadding) * TWO_LINE_MARGIN / (widest * scale)
+    return minOf(normal.value, maxOf(fitting, FIGURES_MIN_DP / scale)).sp
+}
+
+/** The launcher draws the text, perhaps in the phone's bold-text setting, which is a little wider. */
+private const val TWO_LINE_MARGIN = 0.96f
 
 /** The line between the number and the trip, and the gap after it. */
 internal const val DIVIDER_DP = 1f

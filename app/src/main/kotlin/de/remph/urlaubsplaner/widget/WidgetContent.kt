@@ -4,6 +4,8 @@
 package de.remph.urlaubsplaner.widget
 
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -92,6 +94,22 @@ fun WidgetContent(
                     model,
                     palette,
                     tier,
+                    twoLineSize(
+                        size,
+                        fontScale,
+                        padding.first,
+                        model.tripLabel,
+                        11.sp,
+                        emWidth(Typeface.DEFAULT),
+                    ),
+                    twoLineSize(
+                        size,
+                        fontScale,
+                        padding.first,
+                        model.tripWhen,
+                        if (tier == WideTier.FULL) 17.sp else 15.sp,
+                        emWidth(Typeface.DEFAULT_BOLD),
+                    ),
                     showYear(size, fontScale),
                     tier != WideTier.MINIMAL || showTripCost(size, fontScale),
                     model.tripCost?.let { tripCostSize(size, fontScale, padding.first, it) },
@@ -186,6 +204,8 @@ private fun WideStatus(
     model: WidgetModel.Status,
     palette: WidgetPalette,
     tier: WideTier,
+    labelSize: androidx.compose.ui.unit.TextUnit,
+    dateSize: androidx.compose.ui.unit.TextUnit,
     showYear: Boolean,
     showCost: Boolean,
     costSize: androidx.compose.ui.unit.TextUnit?,
@@ -217,21 +237,14 @@ private fun WideStatus(
             Column(modifier = GlanceModifier.defaultWeight().padding(start = TRIP_GAP_DP.dp)) {
                 // Two lines each: "Noch kein Urlaub geplant" and "30. April – 2. Mai" do not fit one
                 // line next to the number.
-                Text(model.tripLabel, style = textStyle(palette, 11.sp) { it.muted }, maxLines = 2)
+                Text(
+                    model.tripLabel,
+                    style = textStyle(palette, labelSize) { it.muted },
+                    maxLines = 2,
+                )
                 Text(
                     model.tripWhen,
-                    style =
-                        textStyle(
-                            palette,
-                            if (tier ==
-                                WideTier.FULL
-                            ) {
-                                17.sp
-                            } else {
-                                15.sp
-                            },
-                            FontWeight.Bold,
-                        ) { it.ink },
+                    style = textStyle(palette, dateSize, FontWeight.Bold) { it.ink },
                     maxLines = 2,
                 )
                 if (model.tripCost != null && showCost && costSize != null) {
@@ -304,6 +317,17 @@ private fun Number(
             ) { if (model.overbooked) it.error else it.primary },
         maxLines = 1,
     )
+}
+
+/** The width of a text at a size of 1 in the phone's own font, the one the launcher draws with. */
+private fun emWidth(typeface: Typeface): (String) -> Float {
+    // Measured large and scaled down: a paint rounds the widths of small letters.
+    val paint =
+        Paint().apply {
+            this.typeface = typeface
+            textSize = 100f
+        }
+    return { paint.measureText(it) / paint.textSize }
 }
 
 private fun textStyle(
