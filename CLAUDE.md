@@ -34,10 +34,9 @@ Local-first, no backend for the MVP. Gradle with `:core` and `:app`; the MVP fea
   Google's rules and fee on their own pages first.
 
 ## Open decisions (ask the maintainer, don't assume)
-- OpenHolidays licence is confirmed (ODbL, 2026-10-25). When the first school holiday data file is
-  bundled: keep it under ODbL in its own directory with the licence text, and add the credit to
-  the about screen and the ICS export (`docs/data-sources.md`).
-- Before the first release: Google Play account (see above) and the F-Droid metadata.
+- F-Droid: when to send the merge request; the draft of the metadata is in `docs/release.md`.
+- Google's developer verification: register the app, take the free limited account, or neither.
+  Facts with dates are in `docs/release.md`; read Google's pages again before asking.
 
 ## What to read
 - `README.md`: what the app does and how to build it.

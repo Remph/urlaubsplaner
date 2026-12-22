@@ -32,7 +32,7 @@
     <string name="year_previous">Previous year</string>
     <string name="year_next">Next year</string>
     <string name="year_description">Year %1$d</string>
-    <string name="field_days">Vacation days this year</string>
+    <string name="field_days">Vacation days per year</string>
     <string name="field_carry_over">Carried-over days (Resturlaub)</string>
     <string name="field_carry_over_expiry">Expires on</string>
     <string name="field_expiry_format">DD.MM.</string>
@@ -48,6 +48,8 @@
 
     <!-- Working days -->
     <string name="section_work_days">Working days</string>
+    <!-- Also under the title of the dialog that chooses the federal state. -->
+    <string name="applies_to_past_days">Also applies to past days.</string>
     <string name="special_christmas_eve">Christmas Eve (24 Dec)</string>
     <string name="special_new_years_eve">New Year\'s Eve (31 Dec)</string>
     <string name="special_full">Full day</string>

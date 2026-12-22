@@ -59,6 +59,13 @@ class LargeFontTest {
         return results
     }
 
+    /** The widths [text] is drawn at; its layout result would tell the size before shrinking. */
+    private fun widthsOf(text: String): List<Int> =
+        compose
+            .onAllNodesWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .map { it.size.width }
+
     private fun lineCount(text: String) = layoutOf(text).lineCount
 
     private fun app(fontScale: Float) {
@@ -105,6 +112,25 @@ class LargeFontTest {
                 assertFalse("$label is cut", layout.didOverflowWidth)
             }
         }
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h800dp-xxhdpi")
+    fun `the overview tile labels share one size at a 200 percent font`() {
+        fixture.fill()
+        app(2f)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Genommen").fetchSemanticsNodes().isNotEmpty()
+        }
+        // The words stand on the screen twice, in the tiles and in the calendar's legend, which has
+        // room for them at the full size. Two labels of one size keep that proportion.
+        val taken = widthsOf("Genommen")
+        val planned = widthsOf("Geplant")
+        assertEquals(
+            taken.max().toFloat() / planned.max(),
+            taken.min().toFloat() / planned.min(),
+            0.05f,
+        )
     }
 
     @Test

@@ -91,6 +91,12 @@ android {
         includeInBundle = false
     }
 
+    androidResources {
+        // The libraries bring texts in some 80 languages. With those in the APK, Android takes the
+        // app for one that speaks Turkish and never looks at the phone's second language, English.
+        localeFilters += listOf("de", "en")
+    }
+
     buildFeatures {
         compose = true
     }

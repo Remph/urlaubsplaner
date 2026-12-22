@@ -60,6 +60,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.MonthDay
 import java.time.YearMonth
 
@@ -333,6 +334,24 @@ class CalendarScreenTest {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "de-w360dp-h800dp-xxhdpi", fontScale = 2f)
+    fun `the chosen half of the day choice keeps room beside its text at a 200 percent font`() {
+        show()
+        waitForText("Karfreitag")
+        day("Donnerstag, 25. März 2027").performClick()
+        waitForText("Ganzer Tag")
+
+        for (label in listOf("Ganzer Tag", "Halber Tag")) {
+            val button = compose.onNodeWithText(label).getUnclippedBoundsInRoot()
+            val text =
+                compose.onNodeWithText(label, useUnmergedTree = true).getUnclippedBoundsInRoot()
+            assertTrue("$label $button $text", text.left - button.left >= 12.dp)
+            assertTrue("$label $button $text", button.right - text.right >= 12.dp)
+        }
+    }
+
+    @Test
     @Config(qualifiers = "de")
     fun `a marked day offers Ändern and Entfernen and removing clears it`() {
         show()
@@ -360,6 +379,26 @@ class CalendarScreenTest {
 
         compose.onNodeWithText("kostet keinen Urlaub", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Eintragen").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `a mark on a day that costs nothing any more can still be removed`() {
+        // What is left when the working days or the Land change after the day was marked.
+        val saturday = fixture.date("2027-03-13")
+        runBlocking { fixture.repository.mark(saturday, DayMark.FULL) }
+        show()
+        waitForText("Karfreitag")
+
+        day("Samstag, 13. März 2027").performClick()
+        compose.onNodeWithText("kostet keinen Urlaub", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Ändern").assertDoesNotExist()
+        compose.onNodeWithText("Entfernen").performClick()
+
+        compose.waitUntil(5_000) {
+            runBlocking { saturday !in fixture.repository.readAll().marks }
+        }
+        assertEquals(listOf(HapticFeedbackType.Confirm), haptics.performed)
     }
 
     @Test

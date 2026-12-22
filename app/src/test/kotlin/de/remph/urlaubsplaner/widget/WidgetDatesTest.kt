@@ -23,6 +23,18 @@ class WidgetDatesTest {
         assertEquals("14.01.2028", WidgetDates.short(date("2028-01-14"), 2027))
     }
 
+    @Test
+    fun `a short date has the digits 0 to 9 whatever the phone's language`() {
+        val before = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+            assertEquals("14.04.", WidgetDates.short(date("2027-04-14"), 2027))
+            assertEquals("14.01.2028", WidgetDates.short(date("2028-01-14"), 2027))
+        } finally {
+            Locale.setDefault(before)
+        }
+    }
+
     private fun range(
         from: String,
         to: String,

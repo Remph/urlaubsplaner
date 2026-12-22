@@ -108,9 +108,12 @@ class UserDataRepository(
             removed
         }
 
-    /** Marks [days] again as they were when [removeAll] returned them (the undo). */
+    /**
+     * Marks [days] again as they were when [removeAll] returned them (the undo). A day that has been
+     * marked again since keeps its newer mark.
+     */
     suspend fun restore(days: MarkedDays) =
-        markedDayDao.upsertAll(
+        markedDayDao.insertMissing(
             days.marks.map { (date, mark) -> markedDayEntity(date, mark, date in days.granted) },
         )
 

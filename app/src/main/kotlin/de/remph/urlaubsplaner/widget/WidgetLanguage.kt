@@ -7,7 +7,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
-import de.remph.urlaubsplaner.core.ics.IcsLanguage
+import de.remph.urlaubsplaner.appLocale
 import de.remph.urlaubsplaner.settings.LanguageChoice
 import java.util.Locale
 
@@ -32,7 +32,6 @@ class WidgetLanguage(
             context: Context,
             choice: LanguageChoice,
         ): WidgetLanguage {
-            val locales = context.resources.configuration.locales
             val locale =
                 when (choice) {
                     LanguageChoice.GERMAN -> {
@@ -44,12 +43,10 @@ class WidgetLanguage(
                     }
 
                     LanguageChoice.SYSTEM -> {
-                        // The first language in the phone's list that the app has texts for
-                        // decides, like Android picks the screens and the ICS file (one rule
-                        // for both, in IcsLanguage): with Turkish before English the screens
-                        // are English, so the widget is too.
-                        IcsLanguage.firstSupported(List(locales.size()) { locales[it] })
-                            ?: Locale.GERMAN
+                        // The same rule as the screens: with Turkish before English both are
+                        // English.
+                        context.resources.configuration.locales
+                            .appLocale()
                     }
                 }
             val configuration =

@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
@@ -266,6 +267,11 @@ class PlannerViewModel(
         granted: Boolean? = null,
     ) {
         if (dates.isEmpty()) return
+        // A new entry on a day that was just removed ends the offer to undo: putting the old
+        // mark back over it would quietly change what the user has entered since.
+        lastRemoved.update { removed ->
+            removed?.takeUnless { days -> dates.any { it in days.marks } }
+        }
         viewModelScope.launch {
             if (granted == null) {
                 repository.markAllKeepingGranted(dates, mark)
@@ -279,7 +285,8 @@ class PlannerViewModel(
 
     /**
      * What the last [unmark] removed, until the offer to undo it is over ([removalDone]). Null when
-     * nothing is waiting, also when the days were not marked at all.
+     * nothing is waiting, also when the days were not marked at all, or when one of them has been
+     * marked again ([mark]).
      */
     val removed: StateFlow<MarkedDays?> = lastRemoved
 

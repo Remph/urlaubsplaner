@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,8 +66,8 @@ import de.remph.urlaubsplaner.ui.Card
 import de.remph.urlaubsplaner.ui.EmptyState
 import de.remph.urlaubsplaner.ui.LocalCompositionProbe
 import de.remph.urlaubsplaner.ui.ScreenFrame
-import de.remph.urlaubsplaner.ui.labelAutoSize
 import de.remph.urlaubsplaner.ui.rememberAnimationsRemoved
+import de.remph.urlaubsplaner.ui.sharedLabelAutoSize
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
@@ -155,10 +156,16 @@ private fun Status(
         }
     }
     Row(Modifier.riseIn(intro, 1), Arrangement.spacedBy(12.dp)) {
-        Figure(R.string.taken, balance.taken, intro, locale, Modifier.weight(1f))
-        Figure(R.string.planned, balance.planned, intro, locale, Modifier.weight(1f))
-        val total = balance.entitlement + balance.carryOver
-        Figure(R.string.of_total, total, intro, locale, Modifier.weight(1f))
+        val figures =
+            listOf(
+                stringResource(R.string.taken) to balance.taken,
+                stringResource(R.string.planned) to balance.planned,
+                stringResource(R.string.of_total) to balance.entitlement + balance.carryOver,
+            )
+        val labels = figures.map { it.first }
+        for ((label, value) in figures) {
+            Figure(label, labels, value, intro, locale, Modifier.weight(1f))
+        }
     }
     // Only a share of "Geplant", so the numbers above still add up; hidden until a day is granted.
     if (view.grantedPlanned > VacationDays.ZERO) {
@@ -314,7 +321,9 @@ private val Decelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 @Composable
 private fun Figure(
-    label: Int,
+    label: String,
+    /** The labels of all the tiles in the row, [label] among them: they share one size. */
+    labels: List<String>,
     value: VacationDays,
     intro: () -> Float,
     locale: Locale,
@@ -328,14 +337,15 @@ private fun Figure(
         Column(Modifier.padding(12.dp).semantics(mergeDescendants = true) {}) {
             CountUpText(value, intro, locale, MaterialTheme.typography.headlineSmall)
             // One line, shrunk when the word does not fit: at a large system font "Genommen"
-            // broke in the middle of the word.
-            Text(
-                stringResource(label),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                autoSize = labelAutoSize(),
-            )
+            // broke in the middle of the word. The longest word decides for all three tiles.
+            ProvideTextStyle(MaterialTheme.typography.bodySmall) {
+                Text(
+                    label,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    autoSize = sharedLabelAutoSize(labels),
+                )
+            }
         }
     }
 }

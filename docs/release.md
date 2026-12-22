@@ -223,18 +223,20 @@ RepoType: git
 Repo: https://github.com/Remph/urlaubsplaner.git
 
 Builds:
-  - versionName: 0.9.1
-    versionCode: 901
-    commit: v0.9.1
+  - versionName: 1.0.2
+    versionCode: 10002
+    commit: v1.0.2
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.9.1
-CurrentVersionCode: 901
+CurrentVersion: 1.0.2
+CurrentVersionCode: 10002
 ```
+
+The three version fields are the newest tag at the time of the merge request (1.0.2 on 2026-12-22).
 
 `AuthorName` is public: the maintainer chose the GitHub name Remph (2026-10-26). `License` is
 `GPL-3.0-or-later`: the maintainer chose "or later" on 2026-11-16, and every source file carries the
@@ -246,7 +248,7 @@ Android SDK has platform 37 (`compileSdk` and `targetSdk` are 37, very new, not 
 their build server). If the build
 fails, the pipeline log says why; fix it in the repo and move the tag, or add a `prebuild` line.
 
-## Google developer verification (to do before 2027)
+## Google developer verification (open decision)
 
 Decided "decide later" (the maintainer, 2026-10-26): **not registered now.** Facts from Google's own pages
 (developer.android.com, checked 2026-10-26):
@@ -281,10 +283,21 @@ limited-distribution and open-source-registration guides); nothing that changes 
   Developer Console (verified account needed), `adi-registration.properties` in `assets`; optional
   ("you don't have to register your app in order to continue distributing them on open-source repositories").
 
-So 1.0.0 on GitHub (sideloaded APK) is not affected yet and needs no registration. The decision below
-is still the maintainer's, still due before 2027.
+So 1.0.0 on GitHub (sideloaded APK) is not affected yet and needs no registration.
 
-**To do before 2027:** read Google's pages again (the rules were still moving), then decide:
+**Google's announcement of 2026-11-19** ("Expanding Android developer verification in 2027",
+developer.android.com/blog, read again 2026-12-22):
+
+- The worldwide rollout begins in **January 2027** with seven distributors: Google Play, Galaxy Store,
+  Honor, Oppo, Xiaomi, Transsion and Vivo.
+- After that it will "gradually expand to all countries to cover all installation sources on certified
+  Android devices over several months". So the APK from GitHub and apps from F-Droid are affected at
+  some point in 2027, not in January. No date for that step, and none for Germany or the EU.
+- The free limited distribution account now allows 50 devices instead of 20.
+- An app that is not registered can still be installed with the advanced flow or ADB.
+
+**To do before Google names a date for installs outside the stores, and before the F-Droid merge
+request:** read Google's pages again (the rules were still moving), then decide:
 register the package name through the open-source route, take the limited distribution account, or
 accept that the app may not install on some phones. This is the maintainer's decision, ask one question
 with a recommendation.

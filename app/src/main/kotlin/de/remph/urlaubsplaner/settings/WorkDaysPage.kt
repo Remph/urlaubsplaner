@@ -18,7 +18,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import de.remph.urlaubsplaner.R
 import de.remph.urlaubsplaner.core.balance.VacationDays
 import de.remph.urlaubsplaner.core.balance.WorkSchedule
+import de.remph.urlaubsplaner.planner.currentLocale
 import de.remph.urlaubsplaner.planner.shortText
 import java.time.DayOfWeek
 import java.time.MonthDay
@@ -41,9 +41,10 @@ fun WorkDaysPage(
     outerPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = currentLocale()
     val schedule = ui.settings.schedule
     SettingsPageFrame(stringResource(R.string.section_work_days), outerPadding, onBack) {
+        AppliesToPastDaysNote()
         // One row for the week, the same on every phone and at every font size: chips wrapped
         // differently on each. No tick icons and no side padding, so
         // seven short names fit one line.

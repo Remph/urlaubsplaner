@@ -228,6 +228,31 @@ class SettingsScreenTest {
 
     @Test
     @Config(qualifiers = "de")
+    fun `the working days and the Land say that a change counts for past days too`() {
+        show("Einstellungen")
+        chooseLand(Bundesland.BAYERN, "Bayern")
+
+        compose.onNodeWithText("Bundesland").performClick()
+        compose.onNodeWithText("Gilt auch für vergangene Tage.").assertIsDisplayed()
+        compose.onNodeWithText("Abbrechen").performClick()
+
+        compose.onNodeWithText("Arbeitstage").performClick()
+        compose.onNodeWithText("Gilt auch für vergangene Tage.").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `the first choice of the Land says nothing about past days`() {
+        show("Settings")
+
+        compose.onNodeWithText("Choose federal state").performClick()
+        compose.onNodeWithText("Bavaria").assertIsDisplayed()
+        // Nothing is marked yet that a Land could change.
+        compose.onNodeWithText("Also applies to past days.").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
     fun `the back arrow on a page returns to the list`() {
         show("Einstellungen")
         chooseLand(Bundesland.NORDRHEIN_WESTFALEN, "Nordrhein-Westfalen")

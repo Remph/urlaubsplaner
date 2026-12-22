@@ -4,6 +4,7 @@
 package de.remph.urlaubsplaner.settings
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -18,6 +19,7 @@ import de.remph.urlaubsplaner.core.balance.YearEntitlement
 import de.remph.urlaubsplaner.core.holidays.Bundesland
 import de.remph.urlaubsplaner.core.holidays.RegionalExtra
 import de.remph.urlaubsplaner.core.holidays.RegionalOptOut
+import de.remph.urlaubsplaner.core.ics.IcsLanguage
 import de.remph.urlaubsplaner.core.settings.UserSettings
 import de.remph.urlaubsplaner.data.BackupFileStore
 import de.remph.urlaubsplaner.data.BackupStatusStore
@@ -90,12 +92,15 @@ class SettingsViewModelTest {
 
     private var replaced = 0
 
-    private fun viewModel(clock: Clock = this.clock): SettingsViewModel =
+    private fun viewModel(
+        clock: Clock = this.clock,
+        calendarFiles: Context = context,
+    ): SettingsViewModel =
         viewModels.keep(
             SettingsViewModel(
                 repository,
                 BackupFileStore(context.contentResolver, context.packageName),
-                CalendarExporter(repository, CalendarFileStore(context), clock),
+                CalendarExporter(repository, CalendarFileStore(calendarFiles), clock),
                 clock,
                 backupStatus,
                 onDataReplaced = { replaced++ },
@@ -145,6 +150,42 @@ class SettingsViewModelTest {
         // Back to the list: the settings show the new current year.
         vm.selectYear(vm.currentYear)
         assertEquals(2028, vm.await { it.year == 2028 }.year)
+    }
+
+    @Test
+    fun `the list moves to the new year when the year turns while it shows the current one`() {
+        val moving = MovableClock("2026-12-31T10:00:00Z")
+        val vm = viewModel(moving)
+        assertEquals(2026, vm.await().year)
+        vm.editDays("28")
+        vm.await { it.form.typedDays == "28" }
+
+        moving.set("2027-01-01T10:00:00Z")
+        vm.refreshYear()
+
+        // Before, the list still said "Urlaub 2026" and the new numbers were typed into 2026.
+        assertNull(vm.await { it.year == 2027 }.form.typedDays)
+        // Text that was typed for the old year and not saved is still there, one step back.
+        vm.selectYear(2026)
+        assertEquals("28", vm.await { it.year == 2026 }.form.typedDays)
+    }
+
+    @Test
+    fun `a year the user has stepped to stays when the year turns`() {
+        val moving = MovableClock("2026-12-31T10:00:00Z")
+        val vm = viewModel(moving)
+        vm.await()
+        vm.selectYear(2024)
+        vm.await { it.year == 2024 }
+
+        moving.set("2027-01-01T10:00:00Z")
+        vm.refreshYear()
+
+        assertEquals(2027, vm.currentYear)
+        assertEquals(2024, vm.await().year)
+        // The same date again (every return to the app) moves nothing either.
+        vm.refreshYear()
+        assertEquals(2024, vm.await().year)
     }
 
     @Test
@@ -594,6 +635,21 @@ class SettingsViewModelTest {
         vm.export(TestDocuments.uriFor(File(file.parentFile, "no-such-folder/backup.json")))
 
         vm.await { it.notice == Notice.ExportFailed }
+    }
+
+    @Test
+    fun `a calendar file that may not be written to open it says so`() {
+        val noCache =
+            object : ContextWrapper(context) {
+                override fun getCacheDir(): File = throw SecurityException("no access")
+            }
+        val vm = viewModel(calendarFiles = noCache)
+        vm.land()
+        runBlocking { repository.mark(LocalDate.of(2027, 7, 14), DayMark.FULL) }
+
+        vm.openCalendar(IcsLanguage.GERMAN)
+
+        assertEquals(Notice.ExportFailed, vm.await { it.notice != null }.notice)
     }
 
     @Test

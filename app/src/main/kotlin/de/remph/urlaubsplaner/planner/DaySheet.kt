@@ -83,6 +83,14 @@ fun DaySheet(
     val close = rememberSheetClose(sheetState, onDismiss)
     // Follows Android's touch feedback setting; marking says nothing else.
     val haptic = LocalHapticFeedback.current
+    // The app's frame then says how many days went and offers Rückgängig.
+    val remove = { dates: List<LocalDate> ->
+        close.after {
+            frozen = shown
+            viewModel.unmark(dates)
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -119,6 +127,8 @@ fun DaySheet(
                             selected = mark == entry,
                             onClick = { mark = entry },
                             shape = SegmentedButtonDefaults.itemShape(index, marks.size),
+                            // No tick: at a large font it pushed "Ganzer Tag" to the edge.
+                            icon = {},
                         ) { Text(stringResource(label)) }
                     }
                 }
@@ -159,19 +169,7 @@ fun DaySheet(
                         ),
                     )
                 }
-                if (days.any { shown.markOn(it) != null }) {
-                    TextButton(
-                        // The app's frame then says how many days went and offers Rückgängig.
-                        onClick = {
-                            close.after {
-                                frozen = shown
-                                viewModel.unmark(days)
-                                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.mark_remove)) }
-                }
+                if (days.any { shown.markOn(it) != null }) RemoveButton { remove(days) }
             } else {
                 Text(
                     // On a holiday say so; "you do not work or it is a holiday" is for days off.
@@ -185,6 +183,9 @@ fun DaySheet(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // The day was marked before the working days or the Land changed. The mark is still
+                // stored and in the backup, and this is the one place to take it away.
+                if (existing != null) RemoveButton { remove(listOf(date)) }
             }
         }
     }
@@ -201,6 +202,13 @@ fun DaySheet(
             },
             onDismiss = { picking = false },
         )
+    }
+}
+
+@Composable
+private fun RemoveButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.mark_remove))
     }
 }
 

@@ -6,6 +6,7 @@ package de.remph.urlaubsplaner.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.remph.urlaubsplaner.R
 import de.remph.urlaubsplaner.appearance.AppearanceStore
@@ -155,9 +157,15 @@ internal fun LandDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.land_choose)) },
         text = {
-            LazyColumn(Modifier.selectableGroup()) {
-                items(Bundesland.entries) { land ->
-                    ChoiceRow(stringResource(land.labelRes()), land == selected) { onSelect(land) }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Before the first choice no day has been counted yet, so there is nothing to say.
+                if (selected != null) AppliesToPastDaysNote()
+                LazyColumn(Modifier.weight(1f, fill = false).selectableGroup()) {
+                    items(Bundesland.entries) { land ->
+                        ChoiceRow(stringResource(land.labelRes()), land == selected) {
+                            onSelect(land)
+                        }
+                    }
                 }
             }
         },

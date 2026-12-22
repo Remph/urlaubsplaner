@@ -6,6 +6,7 @@ package de.remph.urlaubsplaner.core.balance
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
 import java.time.MonthDay
 import java.util.Locale
 
@@ -84,13 +85,13 @@ class AmountTextTest {
 
     @Test
     fun `a Verfall date in a later year is written with the year`() {
-        assertEquals("31.03.2028", AmountText.formatDate(java.time.LocalDate.of(2028, 3, 31)))
+        assertEquals("31.03.2028", AmountText.formatDate(LocalDate.of(2028, 3, 31)))
     }
 
     @Test
     fun `the Verfall day is read in short and long forms`() {
         val march31 = MonthDay.of(3, 31)
-        for (text in listOf("31.03.", "31.3.", "31.03", "31.3", " 31.03. ")) {
+        for (text in listOf("31.03.", "31.3.", "31.03", "31.3", " 31.03. ", "31,03", "31,3,")) {
             assertEquals(march31, AmountText.parseDayMonth(text), "\"$text\"")
         }
     }
@@ -109,6 +110,38 @@ class AmountTextTest {
             "31",
         )) {
             assertNull(AmountText.parseDayMonth(text), "\"$text\"")
+        }
+    }
+
+    @Test
+    fun `amounts typed with Arabic or Persian digits are read`() {
+        // Passed on as they are, they ended the app: toDouble() does not know them.
+        assertEquals(VacationDays.of(30), AmountText.parseDays("٣٠"))
+        assertEquals(VacationDays.of(30), AmountText.parseDays("۳۰"))
+        assertEquals(VacationDays.of(12.5), AmountText.parseDays("١٢٫٥"))
+        assertEquals(VacationDays.of(12.5), AmountText.parseDays("۱۲٫۵"))
+        assertEquals(VacationDays.of(30), AmountText.parseDays("3٠"))
+        assertNull(AmountText.parseDays("٣٦٧"))
+    }
+
+    @Test
+    fun `a Verfall day typed with Arabic or Persian digits is read`() {
+        assertEquals(MonthDay.of(3, 31), AmountText.parseDayMonth("٣١.٠٣."))
+        assertEquals(MonthDay.of(3, 31), AmountText.parseDayMonth("۳۱.۳"))
+        assertNull(AmountText.parseDayMonth("٣١.٠٤."))
+    }
+
+    @Test
+    fun `the Verfall day is written with 0 to 9 whatever the phone's language`() {
+        val before = Locale.getDefault()
+        try {
+            for (tag in listOf("ar-EG", "fa-IR", "de-DE")) {
+                Locale.setDefault(Locale.forLanguageTag(tag))
+                assertEquals("31.03.", AmountText.formatDayMonth(MonthDay.of(3, 31)), tag)
+                assertEquals("31.03.2028", AmountText.formatDate(LocalDate.of(2028, 3, 31)), tag)
+            }
+        } finally {
+            Locale.setDefault(before)
         }
     }
 

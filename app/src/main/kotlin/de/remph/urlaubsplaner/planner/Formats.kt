@@ -6,6 +6,7 @@ package de.remph.urlaubsplaner.planner
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import de.remph.urlaubsplaner.AppLanguageActivity
 import de.remph.urlaubsplaner.R
 import de.remph.urlaubsplaner.core.balance.AmountText
 import de.remph.urlaubsplaner.core.balance.VacationDays
@@ -18,6 +19,7 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
+/** The language of the texts on the screen: the activities see to it ([AppLanguageActivity]). */
 @Composable
 fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 

@@ -594,6 +594,25 @@ class AppRootTest {
 
     @Test
     @Config(qualifiers = "de")
+    fun `marking the removed day again takes the undo away`() {
+        fixture.fill()
+        val monday = fixture.date("2027-03-15")
+        compose.onNode(tab("Kalender")).performClick()
+        waitForText("Karfreitag")
+        planner.unmark(listOf(monday))
+        waitForText("1 Tag entfernt")
+
+        planner.mark(listOf(monday), DayMark.HALF)
+
+        // Long before the message would have ended by itself (10 seconds).
+        compose.waitUntil(3_000) {
+            compose.onAllNodesWithText("Rückgängig").fetchSemanticsNodes().isEmpty()
+        }
+        compose.waitUntil(5_000) { marked().marks[monday] == DayMark.HALF }
+    }
+
+    @Test
+    @Config(qualifiers = "de")
     fun `a rotation while the undo is offered offers it again`() {
         fixture.fill()
         compose.onNode(tab("Kalender")).performClick()
