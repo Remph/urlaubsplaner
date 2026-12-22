@@ -364,6 +364,26 @@ class CalendarScreenTest {
 
     @Test
     @Config(qualifiers = "de")
+    fun `a mark on a day that costs nothing any more can still be removed`() {
+        // What is left when the working days or the Land change after the day was marked.
+        val saturday = fixture.date("2027-03-13")
+        runBlocking { fixture.repository.mark(saturday, DayMark.FULL) }
+        show()
+        waitForText("Karfreitag")
+
+        day("Samstag, 13. März 2027").performClick()
+        compose.onNodeWithText("kostet keinen Urlaub", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Ändern").assertDoesNotExist()
+        compose.onNodeWithText("Entfernen").performClick()
+
+        compose.waitUntil(5_000) {
+            runBlocking { saturday !in fixture.repository.readAll().marks }
+        }
+        assertEquals(listOf(HapticFeedbackType.Confirm), haptics.performed)
+    }
+
+    @Test
+    @Config(qualifiers = "de")
     fun `a public holiday names itself in the sheet and cannot be marked`() {
         show()
         waitForText("Karfreitag")
