@@ -259,4 +259,17 @@ fun AmountField(
     )
 }
 
+/**
+ * The quiet line for a setting that has no start date: the days already taken are counted with the
+ * new value too, so the balance of the past changes with it.
+ */
+@Composable
+internal fun AppliesToPastDaysNote() {
+    Text(
+        stringResource(R.string.applies_to_past_days),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 private const val DISABLED_ALPHA = 0.38f

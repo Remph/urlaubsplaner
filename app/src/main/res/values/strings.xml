@@ -48,6 +48,8 @@
 
     <!-- Arbeitstage -->
     <string name="section_work_days">Arbeitstage</string>
+    <!-- Also under the title of the dialog that chooses the Bundesland. -->
+    <string name="applies_to_past_days">Gilt auch für vergangene Tage.</string>
     <string name="special_christmas_eve">Heiligabend (24.12.)</string>
     <string name="special_new_years_eve">Silvester (31.12.)</string>
     <string name="special_full">Ganzer Tag</string>

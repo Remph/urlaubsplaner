@@ -44,6 +44,7 @@ fun WorkDaysPage(
     val locale = LocalConfiguration.current.locales[0]
     val schedule = ui.settings.schedule
     SettingsPageFrame(stringResource(R.string.section_work_days), outerPadding, onBack) {
+        AppliesToPastDaysNote()
         // One row for the week, the same on every phone and at every font size: chips wrapped
         // differently on each. No tick icons and no side padding, so
         // seven short names fit one line.
