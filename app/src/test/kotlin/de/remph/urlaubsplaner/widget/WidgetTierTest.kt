@@ -5,6 +5,7 @@ package de.remph.urlaubsplaner.widget
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -118,5 +119,51 @@ class WidgetTierTest {
         assertTrue(narrow.value < 12f)
         assertTrue(narrow.value * 2f >= 10f)
         assertEquals(null, tripCostSize(size(200, 260), 2f, 12.dp, "12,5 Urlaubstage"))
+    }
+
+    /** Every letter one em wide: a line is as wide as it has letters. */
+    private fun dateSize(
+        size: DpSize,
+        fontScale: Float,
+        text: String,
+    ) = twoLineSize(size, fontScale, 16.dp, text, 17.sp) { it.length.toFloat() }.value
+
+    @Test
+    fun `the trip date keeps its size where it fits`() {
+        assertEquals(17f, dateSize(size(360, 200), 1f, "1. Mai"), 0f)
+        assertEquals(17f, dateSize(DpSize.Zero, 2f, "15.–18. März 2027"), 0f)
+        assertEquals(17f, dateSize(DpSize.Unspecified, 2f, "15.–18. März 2027"), 0f)
+    }
+
+    @Test
+    fun `the trip date shrinks so that its longer line fits the column`() {
+        // Column: (320 - 32 - 1) / 2 - 16 = 127.5 dp. Best break: "aaaa bb" and "cccccc".
+        val size = dateSize(size(320, 260), 1.3f, "aaaa bb cccccc")
+        assertTrue(size < 17f)
+        assertTrue(size * 1.3f * 7 <= 127.5f)
+        assertTrue(size * 1.3f * 7 > 127.5f * 0.9f)
+        // One long word has no place to break: it must fit alone.
+        assertTrue(dateSize(size(320, 260), 1f, "aaaaaaaaaa") * 10 <= 127.5f)
+    }
+
+    @Test
+    fun `the trip date does not fall under 9 dp on the screen`() {
+        assertEquals(9f, dateSize(size(120, 260), 1f, "aaaaaaaaaaaaaaa"), 0.01f)
+        assertEquals(4.5f, dateSize(size(120, 260), 2f, "aaaaaaaaaaaaaaa"), 0.01f)
+    }
+
+    @Test
+    fun `the number shrinks so that it fits its column`() {
+        fun numberSize(
+            size: DpSize,
+            fontScale: Float,
+        ) = oneLineSize(size, fontScale, 16.dp, "31,5", 40.sp) { it.length * 0.5f }.value
+
+        assertEquals(40f, numberSize(size(258, 260), 1f), 0f)
+        assertEquals(40f, numberSize(DpSize.Zero, 2f), 0f)
+        // Column: (258 - 32 - 1) / 2 = 112.5 dp, the number is two em wide.
+        val narrow = numberSize(size(258, 260), 2f)
+        assertTrue(narrow < 40f)
+        assertTrue(narrow * 2f * 2 <= 112.5f)
     }
 }
