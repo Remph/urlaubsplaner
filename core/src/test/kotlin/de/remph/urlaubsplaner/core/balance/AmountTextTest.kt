@@ -91,7 +91,7 @@ class AmountTextTest {
     @Test
     fun `the Verfall day is read in short and long forms`() {
         val march31 = MonthDay.of(3, 31)
-        for (text in listOf("31.03.", "31.3.", "31.03", "31.3", " 31.03. ")) {
+        for (text in listOf("31.03.", "31.3.", "31.03", "31.3", " 31.03. ", "31,03", "31,3,")) {
             assertEquals(march31, AmountText.parseDayMonth(text), "\"$text\"")
         }
     }

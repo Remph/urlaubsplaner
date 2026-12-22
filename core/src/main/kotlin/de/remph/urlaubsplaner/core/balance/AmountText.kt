@@ -43,9 +43,12 @@ object AmountText {
     /** "31.03.2028" for a Verfall day in a later year, where the year is what matters. */
     fun formatDate(date: LocalDate): String = formatDayMonth(MonthDay.from(date)) + date.year
 
-    /** "31.3.", "31.03" and "31.03." all mean 31 March. Null if it is not a real day. */
+    /**
+     * "31.3.", "31.03", "31.03." and, because the number keyboard may only offer a comma, "31,03"
+     * all mean 31 March. Null if it is not a real day.
+     */
     fun parseDayMonth(text: String): MonthDay? {
-        val match = DAY_MONTH_PATTERN.matchEntire(text.trim().withPlainDigits()) ?: return null
+        val match = DAY_MONTH_PATTERN.matchEntire(text.trim().withPlainDigits().replace(',', '.')) ?: return null
         val (day, month) = match.destructured
         return try {
             MonthDay.of(month.toInt(), day.toInt())

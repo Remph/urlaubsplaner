@@ -4,6 +4,7 @@
 package de.remph.urlaubsplaner.settings
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.net.Uri
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
@@ -18,6 +19,7 @@ import de.remph.urlaubsplaner.core.balance.YearEntitlement
 import de.remph.urlaubsplaner.core.holidays.Bundesland
 import de.remph.urlaubsplaner.core.holidays.RegionalExtra
 import de.remph.urlaubsplaner.core.holidays.RegionalOptOut
+import de.remph.urlaubsplaner.core.ics.IcsLanguage
 import de.remph.urlaubsplaner.core.settings.UserSettings
 import de.remph.urlaubsplaner.data.BackupFileStore
 import de.remph.urlaubsplaner.data.BackupStatusStore
@@ -93,12 +95,15 @@ class SettingsViewModelTest {
 
     private var replaced = 0
 
-    private fun viewModel(clock: Clock = this.clock): SettingsViewModel {
+    private fun viewModel(
+        clock: Clock = this.clock,
+        calendarFiles: Context = context,
+    ): SettingsViewModel {
         val viewModel =
             SettingsViewModel(
                 repository,
                 BackupFileStore(context.contentResolver, context.packageName),
-                CalendarExporter(repository, CalendarFileStore(context), clock),
+                CalendarExporter(repository, CalendarFileStore(calendarFiles), clock),
                 clock,
                 backupStatus,
                 onDataReplaced = { replaced++ },
@@ -636,6 +641,21 @@ class SettingsViewModelTest {
         vm.export(TestDocuments.uriFor(File(file.parentFile, "no-such-folder/backup.json")))
 
         vm.await { it.notice == Notice.ExportFailed }
+    }
+
+    @Test
+    fun `a calendar file that may not be written to open it says so`() {
+        val noCache =
+            object : ContextWrapper(context) {
+                override fun getCacheDir(): File = throw SecurityException("no access")
+            }
+        val vm = viewModel(calendarFiles = noCache)
+        vm.land()
+        runBlocking { repository.mark(LocalDate.of(2027, 7, 14), DayMark.FULL) }
+
+        vm.openCalendar(IcsLanguage.GERMAN)
+
+        assertEquals(Notice.ExportFailed, vm.await { it.notice != null }.notice)
     }
 
     @Test

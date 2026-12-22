@@ -390,6 +390,8 @@ class SettingsViewModel(
                 calendar.openUri(language)?.let { openRequests.send(it) }
             } catch (_: IOException) {
                 notice = Notice.ExportFailed
+            } catch (_: SecurityException) {
+                notice = Notice.ExportFailed
             }
         }
     }
