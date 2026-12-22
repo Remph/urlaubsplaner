@@ -48,7 +48,9 @@ object AmountText {
      * all mean 31 March. Null if it is not a real day.
      */
     fun parseDayMonth(text: String): MonthDay? {
-        val match = DAY_MONTH_PATTERN.matchEntire(text.trim().withPlainDigits().replace(',', '.')) ?: return null
+        val match =
+            DAY_MONTH_PATTERN.matchEntire(text.trim().withPlainDigits().replace(',', '.'))
+                ?: return null
         val (day, month) = match.destructured
         return try {
             MonthDay.of(month.toInt(), day.toInt())

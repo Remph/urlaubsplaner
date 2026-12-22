@@ -66,8 +66,8 @@ import de.remph.urlaubsplaner.ui.Card
 import de.remph.urlaubsplaner.ui.EmptyState
 import de.remph.urlaubsplaner.ui.LocalCompositionProbe
 import de.remph.urlaubsplaner.ui.ScreenFrame
-import de.remph.urlaubsplaner.ui.sharedLabelAutoSize
 import de.remph.urlaubsplaner.ui.rememberAnimationsRemoved
+import de.remph.urlaubsplaner.ui.sharedLabelAutoSize
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit

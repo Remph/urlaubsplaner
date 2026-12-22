@@ -3,6 +3,7 @@
 
 package de.remph.urlaubsplaner
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
@@ -24,7 +25,11 @@ fun LocaleList.appLocale(): Locale =
  * phone. With this the whole screen is in the language of its texts, dialogs included.
  *
  * A phone in German or English gets its context back unchanged.
+ *
+ * Lint would want a download of the language: that is for app bundles split by language, and this
+ * APK carries both.
  */
+@SuppressLint("AppBundleLocaleChanges")
 fun Context.withAppLanguage(): Context {
     val locales = resources.configuration.locales
     val locale = locales.appLocale()

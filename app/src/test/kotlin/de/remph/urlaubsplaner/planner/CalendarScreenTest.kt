@@ -60,9 +60,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.MonthDay
 import java.time.YearMonth
-import org.robolectric.annotation.GraphicsMode
 
 /** Composes the real calendar: the month, the colours in words, and marking through the sheet. */
 @RunWith(AndroidJUnit4::class)

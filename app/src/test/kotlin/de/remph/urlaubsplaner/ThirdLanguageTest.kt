@@ -187,7 +187,11 @@ class ThirdLanguageTest {
                 .language,
             if (screens.getString(R.string.nav_overview) == "Overview") "en" else "de",
         )
-        assertEquals(tags, screens.getString(R.string.save), widget.context.getString(R.string.save))
+        assertEquals(
+            tags,
+            screens.getString(R.string.save),
+            widget.context.getString(R.string.save),
+        )
         return screens.resources.configuration.locales[0]
             .toLanguageTag() to widget.locale.language
     }
