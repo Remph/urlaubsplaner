@@ -34,10 +34,10 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.remph.urlaubsplaner.TestViewModels
 import de.remph.urlaubsplaner.appearance.AppearanceStore
 import de.remph.urlaubsplaner.appearance.ThemeMode
 import de.remph.urlaubsplaner.core.balance.DayMark
@@ -86,9 +86,7 @@ class SettingsScreenTest {
     private lateinit var appearance: AppearanceStore
     private lateinit var backupStatus: BackupStatusStore
 
-    // Cleared before the database closes: a ViewModel left running queries the closed database
-    // and the exception fails whichever test runs next in the same JVM (UncaughtExceptionsBeforeTest).
-    private val viewModels = ViewModelStore()
+    private val viewModels = TestViewModels()
 
     @Before
     fun open() {
@@ -106,7 +104,7 @@ class SettingsScreenTest {
                 clock,
                 backupStatus,
             )
-        viewModels.put("settings", viewModel)
+        viewModels.keep(viewModel)
         val preferences = context.getSharedPreferences("appearance-test", Context.MODE_PRIVATE)
         preferences.edit().clear().commit()
         appearance = AppearanceStore(preferences)
@@ -114,7 +112,7 @@ class SettingsScreenTest {
 
     @After
     fun close() {
-        viewModels.clear()
+        viewModels.clearAndWait()
         database.close()
     }
 
