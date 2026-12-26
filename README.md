@@ -48,7 +48,8 @@ oder schickst. Mehr, auch zur Google-Cloud-Sicherung: [docs/privacy.md](docs/pri
 
 - Quelltext: **GPL-3.0 oder neuer** (`GPL-3.0-or-later`), siehe [LICENSE](LICENSE).
 - Logo von Remph (Mond und Flamme): alle Rechte vorbehalten, siehe
-  [LICENSE.txt](app/src/main/assets/logo/LICENSE.txt). In einer geänderten Version der App bitte entfernen.
+  [LICENSE.txt](app/src/main/assets/logo/LICENSE.txt). In einer geänderten Version der App bitte
+  entfernen: die beiden SVG-Dateien, `RemphLogo.kt` und den Aufruf in `AboutPage.kt`.
 - **Feiertage** berechnet die App selbst, nach den Gesetzen der Länder.
 - **Schulferien** stammen von der [OpenHolidays API](https://www.openholidaysapi.org) unter der
   Open Database License (ODbL), mit Lizenztext in [data/school-holidays/](data/school-holidays/)
@@ -105,7 +106,8 @@ backup: [docs/privacy.md](docs/privacy.md).
 
 - Source code: **GPL-3.0 or later** (`GPL-3.0-or-later`), see [LICENSE](LICENSE).
 - Remph's logo (moon and flame): all rights reserved, see
-  [LICENSE.txt](app/src/main/assets/logo/LICENSE.txt). Please remove it from a changed version of the app.
+  [LICENSE.txt](app/src/main/assets/logo/LICENSE.txt). Please remove it from a changed version of
+  the app: the two SVG files, `RemphLogo.kt` and its call in `AboutPage.kt`.
 - Public holidays are calculated by the app.
 - School holidays are from the [OpenHolidays API](https://www.openholidaysapi.org) under the Open
   Database License (ODbL); the licence text is in [data/school-holidays/](data/school-holidays/),
