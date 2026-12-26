@@ -156,6 +156,22 @@ start, choose a Land, enter the entitlement, mark days, bridge days, widget (sma
 backup export and import, calendar export, German and English, dark mode. The release APK is
 shrunk by R8: "Test of a shrunk APK" above is the full list.
 
+## Integration branch (bigger releases)
+
+Patches and small rounds go straight into `main`. A release with several features collects them on
+`release/<version>`, made from `main`. It is treated like `main`:
+
+- Nobody pushes to it directly. Every feature branch starts from it, and its PR has
+  `release/<version>` as the base (GitHub suggests `main`: change it).
+- PRs are merged with merge commits only. To bring it up to date in a feature branch, merge it in.
+- Fixes for the released version still go into `main`. After each one a sync PR merges `main` into
+  `release/<version>`; it needs a review only for conflicts solved by hand.
+- No Room schema or backup format change on `main` while the branch is open: both branches would
+  claim the same version number.
+- `versionCode` and `versionName` stay as `main` has them until the release PR into the branch.
+- When everything is in and tested, a PR merges `release/<version>` into `main` with a merge commit.
+  The tag comes after that, on this merge commit. The branch is not used again.
+
 ## Making a release (checklist)
 
 1. A PR on its own branch (as always) that sets `versionCode` and `versionName` in
