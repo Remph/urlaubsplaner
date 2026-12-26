@@ -2,3 +2,5 @@
 *.bat text eol=crlf
 gradlew text eol=lf
 *.sh text eol=lf
+# The logo ships exactly as its author saved it, also when built on Windows.
+app/src/main/assets/logo/*.svg -text

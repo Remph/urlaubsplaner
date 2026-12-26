@@ -190,6 +190,11 @@ tracking or ads (the app has no INTERNET permission), tag per release, and that 
 source with their tools. The school holiday data is ODbL and sits in its own directory with the
 licence text, its credit is in the about screen.
 
+**The logo on the about page is not free artwork** (`app/src/main/assets/logo/LICENSE.txt`: only
+unchanged, with the unchanged app). F-Droid marks artwork whose licence forbids changes as "Non-Free
+Assets" (its Anti-Features page, read on 2026-12-26), so the draft below names that itself. The app
+can still be listed, with that label on its F-Droid page.
+
 **Possible snag, the "3 months" rule.** The Inclusion Policy asks that an app "has been actively
 developed for at least 3 months", unless it has proven users or the author already maintains apps on
 F-Droid. This repo started on 2026-10-25, so the reviewers may ask to wait, or accept it on the
@@ -212,6 +217,8 @@ strength of the finished app. Say plainly in the merge request that the app is n
 which needs `fdroidserver` on a PC or in the fork's pipeline):
 
 ```yaml
+AntiFeatures:
+  - NonFreeAssets
 Categories:
   - Calendar & Agenda
 License: GPL-3.0-or-later
