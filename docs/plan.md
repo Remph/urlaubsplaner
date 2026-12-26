@@ -57,15 +57,13 @@ Rules:
 
 M1 comes first after M0 because it is testable in the cloud and everything else depends on it.
 
-After 0.9.x: the features of 0.10.0 (parked items 18 to 23) are built on the integration branch
-`release/0.10.0`; order, threads, the Room and backup version steps and the release steps are in
-`docs/milestone-0.10.0.md`.
+After 0.9.x: the features of 0.10.0 (parked items 18 to 23) were built on the integration branch
+`release/0.10.0` (how such a branch works: `docs/release.md`, "Integration branch").
 
 After 0.10.x: 0.11.0 (the visible features: legend, Kalender tab, portrait on phones, pager swipe,
-backup reminder, range picker and drag to mark) is built on `release/0.11.0`, planned in
-`docs/milestone-0.11.0.md`. 1.0.0 is the stable release after it (R8, baseline profile, app shortcuts,
-GPL-3.0-or-later, widget colour fix): its scope is the "After 0.11.0" list in that file; no Room or
-backup change (database version 4, backup format unchanged).
+backup reminder, range picker and drag to mark) was built on `release/0.11.0`.
+1.0.0 is the stable release after it (R8, baseline profile, app shortcuts, GPL-3.0-or-later, widget
+colour fix); no Room or backup change (database version 4, backup format unchanged).
 
 Language (the maintainer, 2026-10-25): the app language is a setting, not only the system language: System
 (default), Deutsch, English. With System the first German or English language in the phone's list
@@ -622,7 +620,7 @@ only) was never released; the maintainer skipped it on 2026-10-27 and its change
 `fastlane/`. For the changelog texts (`changelogs/1000.txt`): new optional setting, clear a year,
 holiday highlight, slide animation, year rows that fit, lilac school holidays; a backup made with
 0.10.0 (format 2) cannot be restored in 0.9.x, and the database moves from Room 3 to 4 on the first
-start, with no way back. The release steps and the test list are in `docs/milestone-0.10.0.md`.
+start, with no way back.
 
 ### 0.10.1 (performance and feel)
 
@@ -669,7 +667,7 @@ last day that costs vacation before the sheet opens. A long press on a weekend o
 one "no" tick and opens nothing; the year view has no drag. Haptics: a tick for every new day, one
 "no" tick at the month's edge. A normal swipe still pages (the gesture waits for the system's
 long-press time before it takes the pointer). TalkBack users keep the day sheet and the "Bis"
-dialog: drag is never the only way. Details of the build: `docs/milestone-0.11.0.md`.
+dialog: drag is never the only way.
 
 ### Backup reminder (0.11.0, S1)
 

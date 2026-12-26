@@ -36,8 +36,7 @@ Local-first, no backend for the MVP. Gradle with `:core` and `:app`; the MVP is 
 ## What to read
 - `README.md`: what the app does and how to build it.
 - `docs/`: `plan.md` (layout, build settings, milestones), `data-sources.md`, `release.md` (release
-  steps), `dev-setup.md`, `baseline-profile.md`, `milestone-0.10.0.md` (how an integration branch
-  `release/<version>` works), `milestone-0.11.0.md` (the last milestone file).
+  steps, how an integration branch `release/<version>` works), `dev-setup.md`, `baseline-profile.md`.
 - Check facts that change over time (store rules, data sources, API terms, Google's developer
   verification) with search and write the date next to what you found.
 
