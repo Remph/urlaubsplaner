@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -82,6 +83,7 @@ class AboutPageTest {
         compose.onNodeWithText("Version ", substring = true).assertIsDisplayed()
         compose.onNodeWithText("no internet access", substring = true).assertIsDisplayed()
         compose.onNodeWithText("© 2026 Remph", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Remph").assertIsDisplayed()
         compose.onNodeWithText("Libraries").performScrollTo().assertIsDisplayed()
     }
 

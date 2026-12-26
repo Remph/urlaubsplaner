@@ -1,0 +1,11 @@
+Logo Remph (moon and flame)
+Copyright (C) 2026 Remph
+
+The pictures in this folder are not covered by the GNU General Public License that covers the
+source code of this app. All rights are reserved, with one exception:
+
+You may copy these files and pass them on, unchanged, as part of the unchanged app Urlaubsplaner.
+That includes its source code and builds made and signed by others, such as an app store that
+builds from source.
+
+If you pass on a changed version of the app, take the logo out of it.

@@ -23,6 +23,8 @@ Local-first, no backend for the MVP. Gradle with `:core` and `:app`; the MVP is 
 - Licence of the app source: GPL-3.0-or-later (2026-11-16). Every source file starts with the two
   SPDX/copyright lines in `gradle/license-header.txt`; `spotlessApply` adds them to Kotlin files and
   `spotlessCheck` fails without them. Add them by hand to new `*.gradle.kts` and Python files.
+- Remph's logo (`app/src/main/assets/logo/`): the author's own SVG files, never edited or converted,
+  not GPL (own `LICENSE.txt` there). The app draws them as they are (`RemphLogo.kt`).
 - Package name (application ID): `de.remph.urlaubsplaner`, permanent, do not change it. The app name
   (label) Urlaubsplaner is only a string resource, easy to change.
 
