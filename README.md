@@ -1,5 +1,5 @@
 <h1>
-  <img src="fastlane/metadata/android/de-DE/images/icon.png" width="44" height="44" align="absmiddle" alt="App-Symbol: Sonne über vier Kalendertagen">
+  <img src="fastlane/metadata/android/de-DE/images/icon.png" width="44" height="44" align="absmiddle" alt="App-Symbol: Sonnenschirm und Strandball im Sand">
   Urlaubsplaner
 </h1>
 
@@ -50,6 +50,9 @@ oder schickst. Mehr, auch zur Google-Cloud-Sicherung: [docs/privacy.md](docs/pri
 - Logo von Remph (Mond und Flamme): alle Rechte vorbehalten, siehe
   [LICENSE.txt](app/src/main/assets/logo/LICENSE.txt). In einer geänderten Version der App bitte
   entfernen: die beiden SVG-Dateien, `RemphLogo.kt` und den Aufruf in `AboutPage.kt`.
+- **App-Symbol:** Sonnenschirm von Lorc und Strandball von Delapouite
+  ([game-icons.net](https://game-icons.net), CC BY 3.0, für die App geändert). Alle Symbole mit
+  Quelle und Lizenz: [artwork/CREDITS.md](artwork/CREDITS.md).
 - **Feiertage** berechnet die App selbst, nach den Gesetzen der Länder.
 - **Schulferien** stammen von der [OpenHolidays API](https://www.openholidaysapi.org) unter der
   Open Database License (ODbL), mit Lizenztext in [data/school-holidays/](data/school-holidays/)
@@ -113,6 +116,9 @@ backup: [docs/privacy.md](docs/privacy.md).
 - Remph's logo (moon and flame): all rights reserved, see
   [LICENSE.txt](app/src/main/assets/logo/LICENSE.txt). Please remove it from a changed version of
   the app: the two SVG files, `RemphLogo.kt` and its call in `AboutPage.kt`.
+- App icon: umbrella by Lorc and beach ball by Delapouite ([game-icons.net](https://game-icons.net),
+  CC BY 3.0, changed for the app). All icons with source and licence:
+  [artwork/CREDITS.md](artwork/CREDITS.md).
 - Public holidays are calculated by the app.
 - School holidays are from the [OpenHolidays API](https://www.openholidaysapi.org) under the Open
   Database License (ODbL); the licence text is in [data/school-holidays/](data/school-holidays/),

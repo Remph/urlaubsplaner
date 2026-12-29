@@ -548,7 +548,7 @@ permission), Remph's logo (own licence, `app/src/main/assets/logo/LICENSE.txt`) 
 "© 2026 Remph" with the no-warranty sentence the GPL asks for, links to the source
 (`SOURCE_URL`) and to the maintainer's website (`WEBSITE_URL`, both open the browser), the GPL-3.0-or-later licence (since 1.0.0; the full GPL-3.0 text is what the dialog shows), the
 OpenHolidays credit (`SchoolHolidayData.CREDIT`, English as the licence asks), a line on the
-libraries and three licence texts shown in a dialog. The texts live in `app/src/main/assets/licenses/`
+libraries, one on the icons (CC BY 3.0 asks for it) and three licence texts shown in a dialog. The texts live in `app/src/main/assets/licenses/`
 (GPL-3.0, Apache-2.0, BSD-3-Clause for the Protocol Buffers copy inside Glance), so they travel
 with the APK. Dependency audit 2026-10-26 (`releaseRuntimeClasspath`): AndroidX, Kotlin, kotlinx and
 jspecify are Apache-2.0; only `glance-appwidget-external-protobuf` is BSD-3-Clause. Add a text when a
@@ -652,7 +652,7 @@ Known snags:
 - School holiday data: openholidaysapi.org and kmk.org were reachable from the cloud on
   2026-10-25 (the maintainer added them); the Länder ministry sites are not (probe before relying on it).
 - Instrumented tests (`app/src/androidTest`) need an emulator; see "Instrumented tests (0.9.2)" below. The cloud can only compile them (`assembleDebugAndroidTest`).
-- The launcher icon exists since M5 (sun over day tiles, adaptive with a themed monochrome layer; mock-ups in the project folder `design/icon/`).
+- The launcher icon (umbrella and beach ball on sand, adaptive with a themed monochrome layer) and the shortcut icons are human-made drawings; artists, sources and licences are in `artwork/CREDITS.md`.
 
 ### Drag to mark a range (0.11.0, S2)
 
@@ -726,7 +726,7 @@ How it is built:
   file with the debug ID. `ShortcutsTest` reads the raw attribute and compares it with the real
   package name.
 - Icons: adaptive icons in the app icon's teal with a white glyph (calendar page, twelve month
-  tiles, calendar page with a plus), so they read the same on a light and a dark launcher. Preview:
+  tiles, calendar page with a plus; sources in `artwork/CREDITS.md`), so they read the same on a light and a dark launcher. Preview:
   `design/1.0.0/shortcuts/` in the project folder.
 - Labels are German first and English second. Long labels stay within the 25 characters that Android
   documents (`ShortcutsTest`); the short ones are a little over the 10 that it recommends

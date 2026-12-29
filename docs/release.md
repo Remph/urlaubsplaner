@@ -384,8 +384,9 @@ with a recommendation.
 
 ## Store assets
 
-- **512 px icon:** `python3 tools/render-store-icon.py` redraws it from the launcher icon's numbers
-  into both locales (Pillow needed). Run it again whenever the launcher icon changes.
+- **512 px icon:** the launcher icon as `StoreIconTest` draws it. The test fails when the two differ
+  and leaves the new picture in `app/build/store-icon/icon.png`; copy it into `images/` of both
+  locales. The drawings and their licences are in `artwork/CREDITS.md`.
 - **Screenshots:** four per language (overview, month, year, settings), 1080 x 2400, light, the
   app's own teal scheme, Nordrhein-Westfalen, sample data and a few marked days. They are real
   screenshots of the signed release APK on the API 37 emulator (PR #39): the sample data comes from

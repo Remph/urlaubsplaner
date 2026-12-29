@@ -147,7 +147,8 @@ Run from the repo root (JDK 17 or newer). All but the instrumented tests run in 
   checksums and identity hashes, and an edit can break existing installs.
 - Tests must pass on a CRLF checkout (Windows): split repo files with `lines()` or `\r?\n`, never on
   `\n` alone; the cloud (LF) does not show the mistake.
-- Icons and drawings are made by people, never by AI. Name source, artist and licence.
+- Icons and drawings are made by people, never by AI. Source, artist and licence of each go into
+  `artwork/CREDITS.md` and, where the licence asks for it, onto the about page.
 
 ## Dependencies
 Well-known, maintained libraries may be added when they make development easier (name them in the
