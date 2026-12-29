@@ -35,8 +35,8 @@ deinem Telefon.
 Android 11 oder neuer. Die neueste signierte APK steht unter
 [Releases](https://github.com/Remph/urlaubsplaner/releases); den Fingerabdruck des
 Signaturschlüssels findest du in [docs/release.md](docs/release.md). F-Droid ist geplant, die
-App ist dort noch nicht zu finden. GitHub- und F-Droid-Version sind verschieden signiert und
-aktualisieren sich nicht gegenseitig: Wer wechselt, sichert vorher seine Daten.
+App ist dort noch nicht zu finden. Beide Versionen werden dieselbe Signatur haben, ein
+Wechsel geht dann ohne Neuinstallation.
 
 ## Datenschutz
 
@@ -93,8 +93,8 @@ the German version.)
 
 Android 11 or newer. Download the signed APK from
 [Releases](https://github.com/Remph/urlaubsplaner/releases); the signing key's fingerprint is in
-[docs/release.md](docs/release.md). F-Droid is planned, not there yet. The GitHub and F-Droid
-builds are signed with different keys and cannot update each other: back up before switching.
+[docs/release.md](docs/release.md). F-Droid is planned, not there yet. Both versions will
+have the same signature, so you can switch without reinstalling.
 
 ### Privacy
 

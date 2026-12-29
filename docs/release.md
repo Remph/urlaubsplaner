@@ -9,9 +9,9 @@ releases only when the maintainer asks (`CLAUDE.md`).
 - Two sources: **F-Droid** (preferred) and an **APK on GitHub**. No Google Play account for now.
 - First public version is **0.9.0**. Version scheme: `versionCode = major * 10000 + minor * 100 +
   patch`, so 0.9.0 is 900, 1.0.0 is 10000, 1.0.2 is 10002 and 1.0.3 is 10003. Both are set in `app/build.gradle.kts`.
-- The GitHub APK is signed with the maintainer's **own release key**, made on their PC. F-Droid signs its own
-  build with its own key, so the two sources cannot update each other: whoever switches from one to
-  the other uninstalls first (back up through Einstellungen > Datensicherung before).
+- Both sources carry the maintainer's **own release key**, made on their PC (for F-Droid decided on 2026-12-29).
+  F-Droid builds the app itself, checks that its build equals the GitHub APK and ships that APK, so the
+  two sources can update each other ("Reproducible build" below).
 - No contact e-mail anywhere; **GitHub issues** are the contact: <https://github.com/Remph/urlaubsplaner/issues>.
   A private, non-profit app without a website probably needs no Impressum, but that is not legal advice.
 
@@ -185,7 +185,7 @@ Patches and small rounds go straight into `main`. A release with several feature
 3. Tag the merge commit **`v<versionName>`**, for example `v0.9.0`, and push the tag. F-Droid
    builds from tags: the tag must be on the commit that has that `versionCode`.
 4. A **GitHub release** with the signed APK attached, only when the maintainer asks. Name the file
-   `urlaubsplaner-<versionName>.apk`. Put the changelog text and the SHA-256 of the APK in the notes.
+   `urlaubsplaner-<versionName>.apk`: F-Droid fetches it under this name. Put the changelog text and the SHA-256 of the APK in the notes.
 5. F-Droid notices the new tag by itself once the app is in (`AutoUpdateMode: Version`,
    `UpdateCheckMode: Tags`), usually within a few days.
 
@@ -230,9 +230,8 @@ this rule. Read the policy again before sending: it changed twice in December 20
 
 **Reproducible build.** The merge request template asks for it: F-Droid then builds the app, checks
 that its build equals the APK of the GitHub release, and ships that APK with the maintainer's own
-signature. Without it F-Droid signs with its own key, and this cannot be changed later without a
-reinstall for everybody. **Open decision (the maintainer):** own key or F-Droid's key. "Decided"
-above still names F-Droid's key.
+signature. The maintainer chose this on 2026-12-29. The first version on F-Droid settles it: changing the
+key later means a reinstall for everybody.
 
 - Compared on 2026-12-29: the APK of 1.0.3 built on Windows and a Linux build of the same tag have the same
   1367 files. 1361 are identical, code, resources and baseline profile included. The other six are text
@@ -281,6 +280,7 @@ AutoName: Urlaubsplaner
 
 RepoType: git
 Repo: https://github.com/Remph/urlaubsplaner.git
+Binaries: https://github.com/Remph/urlaubsplaner/releases/download/v%v/urlaubsplaner-%v.apk
 
 Builds:
   - versionName: 1.0.3
@@ -290,6 +290,8 @@ Builds:
     gradle:
       - yes
 
+AllowedAPKSigningKeys: 036ecb17e538a1cabf1291396e757df1476b8c440d872928e2b6e7abd203f168
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 CurrentVersion: 1.0.3
@@ -297,14 +299,9 @@ CurrentVersionCode: 10003
 ```
 
 Put in the newest version at the time of the merge request; `commit` is the full hash of the tagged
-commit, not the tag name. For a reproducible build two fields are added: `Binaries` after `Repo` and
-`AllowedAPKSigningKeys` (the fingerprint of the release key) after `Builds`. `fdroid rewritemeta`
-sets the line breaks:
-
-```yaml
-Binaries: https://github.com/Remph/urlaubsplaner/releases/download/v%v/urlaubsplaner-%v.apk
-AllowedAPKSigningKeys: 036ecb17e538a1cabf1291396e757df1476b8c440d872928e2b6e7abd203f168
-```
+commit, not the tag name. `Binaries` and `AllowedAPKSigningKeys` (the fingerprint of the release key)
+make F-Droid compare its build and ship the GitHub APK. `fdroid rewritemeta` breaks these two lines
+its own way: run it, or take its version from the fork's pipeline.
 
 `AuthorName` is public: the maintainer chose the GitHub name Remph (2026-10-26). `License` is
 `GPL-3.0-or-later`: the maintainer chose "or later" on 2026-11-16, and every source file carries the
@@ -327,7 +324,7 @@ Decided "decide later" (the maintainer, 2026-10-26): **not registered now.** Fac
 - A full developer account costs 25 US dollars and needs a government ID. A "limited distribution"
   account is free and allows up to 20 devices (enough for the maintainer's own phone).
 - There is a route for open-source apps: register the package name `de.remph.urlaubsplaner` with the
-  signing key's SHA-256. F-Droid re-signs with its own key, so its fingerprint has to be added too.
+  signing key's SHA-256. A repository that re-signs with its own key needs its fingerprint added too.
 
 **Checked again 2026-11-17 (before the 1.0.0 tag)**, on developer.android.com (landing page, FAQ,
 limited-distribution and open-source-registration guides); nothing that changes the plan:
@@ -366,8 +363,7 @@ developer.android.com/blog, read again 2026-12-22):
 
 **Read again on 2026-12-29** (landing page, FAQ, open-source guide): still no date for installs outside
 the seven distributors, none for Germany or the EU. The open-source guide says that a repository which
-uses the developer's own signing key needs no second fingerprint; with F-Droid's key its fingerprint
-has to be registered as well.
+uses the developer's own signing key needs no second fingerprint, which is the case here.
 
 **To do before Google names a date for installs outside the stores, and before the F-Droid merge
 request:** read Google's pages again (the rules were still moving), then decide:
