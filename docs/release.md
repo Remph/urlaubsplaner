@@ -389,9 +389,11 @@ with a recommendation.
   locales. The drawings and their licences are in `artwork/CREDITS.md`.
 - **Screenshots:** four per language (overview, month, year, settings), 1080 x 2400, light, the
   app's own teal scheme, Nordrhein-Westfalen, sample data and a few marked days. They are real
-  screenshots of the signed release APK on the API 37 emulator (PR #39): the sample data comes from
+  screenshots on the API 37 emulator: the sample data comes from
   a hand-made backup file, the emulator clock is set to 20 April 2026 and the status bar is in demo
-  mode. Redo them on the emulator whenever screens change (the current ones are from 0.11.0, so redo them
-  before the F-Droid merge request); the file names `1.png` to `4.png` set the order.
+  mode. Redo them on the emulator whenever screens change (the current ones are from 1.0.4); the file
+  names `1.png` to `4.png` set the order.
+- **README title picture** (`artwork/readme/`, per language, light and dark): shows the first three
+  screenshots, so redo it together with them.
 - **Texts:** `fastlane/metadata/android/<locale>/`. German first. A text that promises a feature
   must match the app: check the descriptions when a feature is added or removed.

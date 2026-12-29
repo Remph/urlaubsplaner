@@ -20,6 +20,11 @@ turned and scaled, and put on a plain ellipse as sand, which hides the umbrella'
 icons are only scaled and white. The results are
 `app/src/main/res/drawable/ic_launcher_*.xml` and `ic_shortcut_*_foreground.xml`.
 
+**Title picture of the README** (`readme/`): the same umbrella and ball, with screenshots of the
+app. Sand, sky and phone frames are plain shapes (ellipses, a flat colour, rounded rectangles); the dark
+version only changes colours and screenshots. The lettering is set in
+[Shrikhand](https://fonts.google.com/specimen/Shrikhand) by Jonny Pinhorn, SIL Open Font License 1.1.
+
 The icons inside the app (tabs, arrows, warning) are Google's Material Icons from
 `material-icons-core`, Apache-2.0. Remph's logo has its own licence:
 [`app/src/main/assets/logo/LICENSE.txt`](../app/src/main/assets/logo/LICENSE.txt).
