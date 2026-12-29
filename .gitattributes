@@ -2,5 +2,9 @@
 *.bat text eol=crlf
 gradlew text eol=lf
 *.sh text eol=lf
+# These files go into the APK as they are. With Windows line ends the APK built there differs from
+# the one F-Droid builds on Linux.
+app/src/main/assets/** text eol=lf
+data/school-holidays/** text eol=lf
 # The logo ships exactly as its author saved it, also when built on Windows.
 app/src/main/assets/logo/*.svg -text
