@@ -726,8 +726,7 @@ How it is built:
   file with the debug ID. `ShortcutsTest` reads the raw attribute and compares it with the real
   package name.
 - Icons: adaptive icons in the app icon's teal with a white glyph (calendar page, twelve month
-  tiles, calendar page with a plus; sources in `artwork/CREDITS.md`), so they read the same on a light and a dark launcher. Preview:
-  `design/1.0.0/shortcuts/` in the project folder.
+  tiles, calendar page with a plus; sources in `artwork/CREDITS.md`), so they read the same on a light and a dark launcher.
 - Labels are German first and English second. Long labels stay within the 25 characters that Android
   documents (`ShortcutsTest`); the short ones are a little over the 10 that it recommends
   ("Jahresansicht", "Heute eintragen"), which launchers shorten or wrap.

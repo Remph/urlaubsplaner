@@ -49,24 +49,37 @@ class StoreIconTest {
             assertEquals(path, SIZE, store.height)
             val off = differentPixels(drawn, store)
             assertTrue("$path: $off pixels differ, copy ${file.path} there", off < SIZE)
+            assertEquals("$path: copy ${file.path} there", flatColours(drawn), flatColours(store))
         }
     }
+
+    private fun pixels(of: Bitmap) =
+        IntArray(SIZE * SIZE).also { of.getPixels(it, 0, SIZE, 0, 0, SIZE, SIZE) }
+
+    /**
+     * The colours of whole areas; the mixed ones along the edges cover far fewer pixels each. A
+     * slightly different teal is no clear difference in any single pixel, so it only shows here.
+     */
+    private fun flatColours(of: Bitmap): Set<String> =
+        pixels(of)
+            .toList()
+            .groupingBy { "#%08X".format(it) }
+            .eachCount()
+            .filterValues { it > SIZE }
+            .keys
 
     /** Counts clear differences only: edges are smoothed a little differently on each system. */
     private fun differentPixels(
         a: Bitmap,
         b: Bitmap,
-    ): Int {
-        fun pixels(of: Bitmap) =
-            IntArray(SIZE * SIZE).also { of.getPixels(it, 0, SIZE, 0, 0, SIZE, SIZE) }
-        return pixels(a).zip(pixels(b)).count { (x, y) ->
+    ): Int =
+        pixels(a).zip(pixels(b)).count { (x, y) ->
             maxOf(
                 abs(Color.red(x) - Color.red(y)),
                 abs(Color.green(x) - Color.green(y)),
                 abs(Color.blue(x) - Color.blue(y)),
             ) > 32
         }
-    }
 
     private companion object {
         const val SIZE = 512

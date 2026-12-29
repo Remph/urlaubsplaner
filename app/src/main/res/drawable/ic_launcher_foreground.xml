@@ -2,7 +2,8 @@
 <!-- Umbrella by Lorc and beach ball by Delapouite, both from game-icons.net under CC BY 3.0, split
      into their panels and coloured; sources and licences in artwork/CREDITS.md.
      Adaptive icon layer, 108dp canvas. Umbrella and ball stay inside the 66dp safe zone around the
-     centre (54,54); the sand runs to the edge on purpose, so every launcher mask is filled.
+     centre (54,54), except for the dark outline at the umbrella's rim, which reaches 1.4dp past it;
+     the sand runs to the edge on purpose, so every launcher mask is filled.
      Long paths: they are the artists' outlines, and splitting them would make them harder to check. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
