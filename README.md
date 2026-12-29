@@ -64,6 +64,10 @@ Der meiste Code wurde mit Hilfe eines LLM (Claude) geschrieben.
 Ich entscheide, was gebaut wird, lese und prüfe den Quelltext,
 teste die App auf meinen eigenen Geräten und kann den Code auch selbst ändern.
 
+Die Symbole und das Logo sind von Menschen gemacht: Sie stammen von den Künstlern, die in
+[artwork/CREDITS.md](artwork/CREDITS.md) stehen, oder von mir. Einige sind angepasst, zum Beispiel
+umgefärbt, aber keines ist KI-generiert.
+
 ## Selbst bauen und Fehler melden
 
 Mit JDK 17 oder neuer und dem Android SDK (Plattform 37):
@@ -129,6 +133,10 @@ backup: [docs/privacy.md](docs/privacy.md).
 Most of the code was written with an LLM (Claude).
 I decide what gets built, read and review the source, 
 test the app on my own devices and can change the code myself.
+
+The icons and the logo are made by humans: they come from the artists named in
+[artwork/CREDITS.md](artwork/CREDITS.md) or from me. Some are adapted, for example recoloured, but
+none are AI-generated.
 
 ### Build and bugs
 
