@@ -224,8 +224,9 @@ this rule. Read the policy again before sending: it changed twice in December 20
 - F-Droid's scanner finds 0 problems in the source and 0 in the release APK. It ran with the
   signature list that ships with `fdroidserver`, not with the newest one from the web.
 - `assembleRelease` builds on Linux with JDK 21, the default JDK of F-Droid's build server (Debian
-  Trixie). Gradle 9.8.2 is in F-Droid's list of known Gradle versions. Not run: the pipeline of a
-  `fdroiddata` fork, which needs a GitLab account.
+  Trixie). Gradle 9.8.2 is in F-Droid's list of known Gradle versions, and the build server lets Gradle
+  install newer SDK platforms such as 37. Not run: the pipeline of a `fdroiddata` fork, which needs a
+  GitLab account.
 
 **Reproducible build.** The merge request template asks for it: F-Droid then builds the app, checks
 that its build equals the APK of the GitHub release, and ships that APK with the maintainer's own
