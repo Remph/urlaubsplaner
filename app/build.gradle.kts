@@ -13,8 +13,8 @@ plugins {
 
 // The release key stays out of git and out of the cloud. It comes from environment variables or
 // from an untracked keystore.properties in the repo root (both listed in docs/release.md). With
-// neither, the release build is simply unsigned: F-Droid signs its own build, and the cloud has
-// no key.
+// neither, the release build is simply unsigned: F-Droid compares its unsigned build with the signed
+// APK of the GitHub release, and the cloud has no key.
 val signingKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
 val releaseSigning: Map<String, String> =
     run {

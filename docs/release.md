@@ -9,9 +9,9 @@ releases only when the maintainer asks (`CLAUDE.md`).
 - Two sources: **F-Droid** (preferred) and an **APK on GitHub**. No Google Play account for now.
 - First public version is **0.9.0**. Version scheme: `versionCode = major * 10000 + minor * 100 +
   patch`, so 0.9.0 is 900, 1.0.0 is 10000, 1.0.2 is 10002 and 1.0.3 is 10003. Both are set in `app/build.gradle.kts`.
-- The GitHub APK is signed with the maintainer's **own release key**, made on their PC. F-Droid signs its own
-  build with its own key, so the two sources cannot update each other: whoever switches from one to
-  the other uninstalls first (back up through Einstellungen > Datensicherung before).
+- Both sources carry the maintainer's **own release key**, made on their PC (for F-Droid decided on 2026-12-29).
+  F-Droid builds the app itself, checks that its build equals the GitHub APK and ships that APK, so the
+  two sources can update each other ("Reproducible build" below).
 - No contact e-mail anywhere; **GitHub issues** are the contact: <https://github.com/Remph/urlaubsplaner/issues>.
   A private, non-profit app without a website probably needs no Impressum, but that is not legal advice.
 
@@ -178,22 +178,25 @@ Patches and small rounds go straight into `main`. A release with several feature
    `app/build.gradle.kts`, adds `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` and
    the same for `en-US` (at most 500 characters), and updates the screenshots and the school holiday
    file if they changed. The maintainer merges it after the review.
-2. Build the signed APK on the PC and test it (above, including "Test of a shrunk APK"). Keep
+2. Build the signed APK on the PC from that merge commit, without local changes (F-Droid's build has to
+   match it, "Reproducible build" below), and test it (above, including "Test of a shrunk APK"). Keep
    `app/build/outputs/mapping/release/mapping.txt` of exactly that build, named after the version
    (for example `mapping-1.0.0.txt`), outside git: without it a crash report from a user cannot be
    read.
 3. Tag the merge commit **`v<versionName>`**, for example `v0.9.0`, and push the tag. F-Droid
    builds from tags: the tag must be on the commit that has that `versionCode`.
 4. A **GitHub release** with the signed APK attached, only when the maintainer asks. Name the file
-   `urlaubsplaner-<versionName>.apk`. Put the changelog text and the SHA-256 of the APK in the notes.
+   `urlaubsplaner-<versionName>.apk`: F-Droid fetches it under this name. Put the changelog text and
+   the SHA-256 of the APK in the notes.
 5. F-Droid notices the new tag by itself once the app is in (`AutoUpdateMode: Version`,
    `UpdateCheckMode: Tags`), usually within a few days.
 
 ## F-Droid (the maintainer's step: the merge request)
 
-Official sources, read on 2026-10-26 from F-Droid's own GitLab repositories (`fdroid/fdroiddata`:
+Official sources, read on 2026-12-29 from F-Droid's own GitLab repositories (`fdroid/fdroiddata`:
 `CONTRIBUTING.md`, `templates/`, merge request template; `fdroid/fdroid-website`: Inclusion Policy,
-Quick Start Guide). `f-droid.org` itself is not reachable from the cloud, `gitlab.com` is.
+Quick Start Guide, Reproducible Builds; `fdroid/fdroidserver`). `f-droid.org` itself is not reachable
+from the cloud, `gitlab.com` is.
 
 **What is ready in this repo** (`fastlane/metadata/android/`): `de-DE` and `en-US` with `title.txt`,
 `short_description.txt` (under 80 characters, no trailing dot), `full_description.txt`,
@@ -211,10 +214,48 @@ unchanged, with the unchanged app). F-Droid marks artwork whose licence forbids 
 Assets" (its Anti-Features page, read on 2026-12-26), so the draft below names that itself. The app
 can still be listed, with that label on its F-Droid page.
 
-**Possible snag, the "3 months" rule.** The Inclusion Policy asks that an app "has been actively
-developed for at least 3 months", unless it has proven users or the author already maintains apps on
-F-Droid. This repo started on 2026-10-25, so the reviewers may ask to wait, or accept it on the
-strength of the finished app. Say plainly in the merge request that the app is new; that is fine.
+**The "6 months in public" rule: earliest 2027-04-25.** The Inclusion Policy asks that an app "has been
+actively developed for at least 6 months in public". It said 3 months until 2026-12-10. The exceptions
+are proven users, an author who already maintains apps on F-Droid, and apps for an event; none fits
+this app today. The repo was created on 2026-10-25. The merge request template makes the author tick
+this rule. Read the policy again before sending: it changed twice in December 2026.
+
+**Checked with F-Droid's own tools (2026-12-29, `fdroidserver` from its `master`, tag `v1.0.3`)**:
+
+- `fdroid lint` has no complaint about the draft below, and `fdroid checkupdates` finds the tags.
+- F-Droid's scanner finds 0 problems in the source and 0 in the release APK. It ran with the
+  signature list that ships with `fdroidserver`, not with the newest one from the web.
+- `assembleRelease` builds on Linux with JDK 21, the default JDK of F-Droid's build server (Debian
+  Trixie). Gradle 9.8.2 is in F-Droid's list of known Gradle versions, and the build server lets Gradle
+  install newer SDK platforms such as 37. Not run: the pipeline of a `fdroiddata` fork, which needs a
+  GitLab account.
+
+**Reproducible build.** The merge request template asks for it: F-Droid then builds the app, checks
+that its build equals the APK of the GitHub release, and ships that APK with the maintainer's own
+signature. The maintainer chose this on 2026-12-29. The first version on F-Droid settles it: changing the
+key later means a reinstall for everybody.
+
+- Compared on 2026-12-29: the APK of 1.0.3 built on Windows and a Linux build of the same tag have the same
+  1367 files. 1361 are identical, code, resources and baseline profile included. The other six are text
+  files (licences and school holiday data) that Git had checked out with Windows line ends. With
+  these line ends put into the Linux build, F-Droid's own check (`verify_apks`) accepts it.
+- `.gitattributes` therefore keeps the text files that go into the APK on LF. A clone made before that
+  rule keeps its old files after a pull, and a plain `git checkout` skips them as unchanged. Refresh
+  them once from the repo root, with no uncommitted changes in these two folders (they would be lost):
+
+  ```
+  git rm -r -q --cached data/school-holidays app/src/main/assets
+  git checkout HEAD -- data/school-holidays app/src/main/assets
+  ```
+
+  Only files that are in Git are written again; untracked and ignored files stay as they are.
+  `git ls-files --eol data/school-holidays app/src/main/assets` must not show `w/crlf`.
+- 1.0.3 and older stay different, so the first version on F-Droid has to be a newer one.
+- What it asks of each release: build the APK from the tagged commit without local changes (the commit
+  is written into the APK) and publish the GitHub release under the file name used so far. If the two
+  builds differ, F-Droid leaves that version out.
+- Let Gradle sign the APK, as now: F-Droid's check accepts the signature of 1.0.3. Its Reproducible
+  Builds page warns that APKs signed by hand with `apksigner` from build-tools 35 or newer fail.
 
 **Steps:**
 
@@ -223,35 +264,44 @@ strength of the finished app. Say plainly in the merge request that the app is n
    <https://gitlab.com/fdroid/rfp/-/issues> (fill in the template).
 3. In the fork, new branch `de.remph.urlaubsplaner` (never commit to the fork's `master`), add
    `metadata/de.remph.urlaubsplaner.yml` (draft below), commit.
-4. Check the pipeline of the fork (CI/CD menu) is green; fix what it reports.
+4. Check the pipeline of the fork (CI/CD menu) is green; fix what it reports. If GitLab asks for a
+   phone number or a credit card to run it, enter nothing and say so in the merge request (their
+   template says the same).
 5. Open the merge request into `fdroid/fdroiddata`, title "New app: Urlaubsplaner", fill in the
-   template (what the app does, why it exists, the checklist), one app per merge request.
+   template (what the app does with screenshots, why it exists and what it does better than similar apps
+   on F-Droid, the checklist), one app per merge request. Similar apps there: DeuFeiTage (German public
+   holidays) and Vacation Days (days off, no German holidays or Länder).
 6. Answer the reviewers' questions. Do not rebase unless there is a conflict.
 
-**Draft of `metadata/de.remph.urlaubsplaner.yml`** (the fields follow `templates/general.yml` and
-`templates/build-gradle.yml` of fdroiddata as read on 2026-10-26; not run through `fdroid lint`,
-which needs `fdroidserver` on a PC or in the fork's pipeline):
+**Draft of `metadata/de.remph.urlaubsplaner.yml`** (passes `fdroid lint`, 2026-12-29):
 
 ```yaml
 AntiFeatures:
-  - NonFreeAssets
+  NonFreeAssets:
+    en-US: The logo on the about page may only be passed on unchanged.
 Categories:
   - Calendar & Agenda
 License: GPL-3.0-or-later
 AuthorName: Remph
 SourceCode: https://github.com/Remph/urlaubsplaner
 IssueTracker: https://github.com/Remph/urlaubsplaner/issues
+Changelog: https://github.com/Remph/urlaubsplaner/releases
+
+AutoName: Urlaubsplaner
 
 RepoType: git
 Repo: https://github.com/Remph/urlaubsplaner.git
+Binaries: https://github.com/Remph/urlaubsplaner/releases/download/v%v/urlaubsplaner-%v.apk
 
 Builds:
   - versionName: 1.0.3
     versionCode: 10003
-    commit: v1.0.3
+    commit: e23dac1ff8132a841b3cbd0d15bb8827fe54ede8
     subdir: app
     gradle:
       - yes
+
+AllowedAPKSigningKeys: 036ecb17e538a1cabf1291396e757df1476b8c440d872928e2b6e7abd203f168
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
@@ -259,17 +309,20 @@ CurrentVersion: 1.0.3
 CurrentVersionCode: 10003
 ```
 
-The three version fields are the newest tag at the time of the merge request (1.0.3 on 2026-12-22).
+Put in the newest version at the time of the merge request; `commit` is the full hash of the tagged
+commit, not the tag name. `Binaries` and `AllowedAPKSigningKeys` (the fingerprint of the release key)
+make F-Droid compare its build and ship the GitHub APK. `fdroid rewritemeta` breaks these two lines
+its own way: run it, or take its version from the fork's pipeline.
 
 `AuthorName` is public: the maintainer chose the GitHub name Remph (2026-10-26). `License` is
 `GPL-3.0-or-later`: the maintainer chose "or later" on 2026-11-16, and every source file carries the
 SPDX line (`gradle/license-header.txt`), so the three places (`LICENSE` and file headers, about
-screen and README, this metadata) say the same. Likely
-questions from the build: the JDK of F-Droid's build server against the one in `gradle/` (the project
-builds on JDK 17 and newer), whether it can fetch the Gradle version of the wrapper, and whether its
-Android SDK has platform 37 (`compileSdk` and `targetSdk` are 37, very new, not checked against
-their build server). If the build
-fails, the pipeline log says why; fix it in the repo and move the tag, or add a `prebuild` line.
+screen and README, this metadata) say the same. If the build fails, the pipeline log says why; fix it
+in the repo and make a new patch version, or add a `prebuild` line.
+
+**May come up in the review:** the template asks for "contact info of the author" next to the issue
+tracker; the app has only GitHub issues. There is also an open proposal, not decided on 2026-12-29, for
+a label on apps that are largely written by an AI (`fdroid/admin` issue 710).
 
 ## Google developer verification (open decision)
 
@@ -282,7 +335,7 @@ Decided "decide later" (the maintainer, 2026-10-26): **not registered now.** Fac
 - A full developer account costs 25 US dollars and needs a government ID. A "limited distribution"
   account is free and allows up to 20 devices (enough for the maintainer's own phone).
 - There is a route for open-source apps: register the package name `de.remph.urlaubsplaner` with the
-  signing key's SHA-256. F-Droid re-signs with its own key, so its fingerprint has to be added too.
+  signing key's SHA-256. A repository that re-signs with its own key needs its fingerprint added too.
 
 **Checked again 2026-11-17 (before the 1.0.0 tag)**, on developer.android.com (landing page, FAQ,
 limited-distribution and open-source-registration guides); nothing that changes the plan:
@@ -319,6 +372,10 @@ developer.android.com/blog, read again 2026-12-22):
 - The free limited distribution account now allows 50 devices instead of 20.
 - An app that is not registered can still be installed with the advanced flow or ADB.
 
+**Read again on 2026-12-29** (landing page, FAQ, open-source guide): still no date for installs outside
+the seven distributors, none for Germany or the EU. The open-source guide says that a repository which
+uses the developer's own signing key needs no second fingerprint, which is the case here.
+
 **To do before Google names a date for installs outside the stores, and before the F-Droid merge
 request:** read Google's pages again (the rules were still moving), then decide:
 register the package name through the open-source route, take the limited distribution account, or
@@ -333,7 +390,7 @@ with a recommendation.
   app's own teal scheme, Nordrhein-Westfalen, sample data and a few marked days. They are real
   screenshots of the signed release APK on the API 37 emulator (PR #39): the sample data comes from
   a hand-made backup file, the emulator clock is set to 20 April 2026 and the status bar is in demo
-  mode. Redo them on the emulator whenever screens change (0.10.0 changed the colours and the year
-  view); the file names `1.png` to `4.png` set the order.
+  mode. Redo them on the emulator whenever screens change (the current ones are from 0.11.0, so redo them
+  before the F-Droid merge request); the file names `1.png` to `4.png` set the order.
 - **Texts:** `fastlane/metadata/android/<locale>/`. German first. A text that promises a feature
   must match the app: check the descriptions when a feature is added or removed.
