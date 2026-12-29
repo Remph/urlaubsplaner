@@ -1,0 +1,1 @@
+New: the app icon now shows a beach umbrella and a beach ball on sand. Like the icons of the app shortcuts, it is by human artists and no longer AI-generated. The about page names them, and it now shows Remph's logo too. The features stay the same. Updating from 1.0.3: your data and the backup file stay unchanged.

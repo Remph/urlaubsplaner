@@ -1,0 +1,1 @@
+Neu: Das App-Symbol zeigt jetzt Sonnenschirm und Strandball im Sand. Es stammt wie die Symbole der App-Verknüpfungen von Künstlern, nicht mehr von einer KI. Wer sie gezeichnet hat, steht unter „Über die App“, dort ist auch das Logo von Remph dazugekommen. An den Funktionen ändert sich nichts. Update über 1.0.3: Daten und Sicherungsdatei bleiben unverändert.
