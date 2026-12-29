@@ -178,14 +178,16 @@ Patches and small rounds go straight into `main`. A release with several feature
    `app/build.gradle.kts`, adds `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` and
    the same for `en-US` (at most 500 characters), and updates the screenshots and the school holiday
    file if they changed. The maintainer merges it after the review.
-2. Build the signed APK on the PC and test it (above, including "Test of a shrunk APK"). Keep
+2. Build the signed APK on the PC from that merge commit, without local changes (F-Droid's build has to
+   match it, "Reproducible build" below), and test it (above, including "Test of a shrunk APK"). Keep
    `app/build/outputs/mapping/release/mapping.txt` of exactly that build, named after the version
    (for example `mapping-1.0.0.txt`), outside git: without it a crash report from a user cannot be
    read.
 3. Tag the merge commit **`v<versionName>`**, for example `v0.9.0`, and push the tag. F-Droid
    builds from tags: the tag must be on the commit that has that `versionCode`.
 4. A **GitHub release** with the signed APK attached, only when the maintainer asks. Name the file
-   `urlaubsplaner-<versionName>.apk`: F-Droid fetches it under this name. Put the changelog text and the SHA-256 of the APK in the notes.
+   `urlaubsplaner-<versionName>.apk`: F-Droid fetches it under this name. Put the changelog text and
+   the SHA-256 of the APK in the notes.
 5. F-Droid notices the new tag by itself once the app is in (`AutoUpdateMode: Version`,
    `UpdateCheckMode: Tags`), usually within a few days.
 
@@ -238,13 +240,22 @@ key later means a reinstall for everybody.
   files (licences and school holiday data) that Git had checked out with Windows line ends. With
   these line ends put into the Linux build, F-Droid's own check (`verify_apks`) accepts it.
 - `.gitattributes` therefore keeps the text files that go into the APK on LF. A clone made before that
-  rule keeps its old files: delete `data/school-holidays` and `app/src/main/assets` once and run
-  `git checkout -- data/school-holidays app/src/main/assets`, or build from a fresh clone.
+  rule keeps its old files after a pull, and a plain `git checkout` skips them as unchanged. Refresh
+  them once from the repo root, with no uncommitted changes in these two folders (they would be lost):
+
+  ```
+  git rm -r -q --cached data/school-holidays app/src/main/assets
+  git checkout HEAD -- data/school-holidays app/src/main/assets
+  ```
+
+  Only files that are in Git are written again; untracked and ignored files stay as they are.
   `git ls-files --eol data/school-holidays app/src/main/assets` must not show `w/crlf`.
 - 1.0.3 and older stay different, so the first version on F-Droid has to be a newer one.
 - What it asks of each release: build the APK from the tagged commit without local changes (the commit
   is written into the APK) and publish the GitHub release under the file name used so far. If the two
   builds differ, F-Droid leaves that version out.
+- Let Gradle sign the APK, as now: F-Droid's check accepts the signature of 1.0.3. Its Reproducible
+  Builds page warns that APKs signed by hand with `apksigner` from build-tools 35 or newer fail.
 
 **Steps:**
 
