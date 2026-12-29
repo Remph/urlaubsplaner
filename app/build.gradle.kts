@@ -48,10 +48,10 @@ android {
                 .get()
                 .toInt()
         targetSdk = 37
-        // versionCode = major * 10000 + minor * 100 + patch (0.10.0 is 1000, 1.0.0 is 10000, 1.0.2 is 10002, 1.0.3 is 10003). F-Droid
+        // versionCode = major * 10000 + minor * 100 + patch (0.10.0 is 1000, 1.0.0 is 10000, 1.0.3 is 10003, 1.0.4 is 10004). F-Droid
         // names the changelog after it: fastlane/metadata/android/*/changelogs/<versionCode>.txt.
-        versionCode = 10003
-        versionName = "1.0.3"
+        versionCode = 10004
+        versionName = "1.0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

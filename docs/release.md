@@ -8,7 +8,7 @@ releases only when the maintainer asks (`CLAUDE.md`).
 
 - Two sources: **F-Droid** (preferred) and an **APK on GitHub**. No Google Play account for now.
 - First public version is **0.9.0**. Version scheme: `versionCode = major * 10000 + minor * 100 +
-  patch`, so 0.9.0 is 900, 1.0.0 is 10000, 1.0.2 is 10002 and 1.0.3 is 10003. Both are set in `app/build.gradle.kts`.
+  patch`, so 0.9.0 is 900, 1.0.0 is 10000, 1.0.3 is 10003 and 1.0.4 is 10004. Both are set in `app/build.gradle.kts`.
 - Both sources carry the maintainer's **own release key**, made on their PC (for F-Droid decided on 2026-12-29).
   F-Droid builds the app itself, checks that its build equals the GitHub APK and ships that APK, so the
   two sources can update each other ("Reproducible build" below).
@@ -200,7 +200,7 @@ from the cloud, `gitlab.com` is.
 
 **What is ready in this repo** (`fastlane/metadata/android/`): `de-DE` and `en-US` with `title.txt`,
 `short_description.txt` (under 80 characters, no trailing dot), `full_description.txt`,
-`changelogs/<versionCode>.txt` (900, 901, 902, 1000, 1001, 1100, 1101, 10000, 10001, 10002, 10003), `images/icon.png` (512 px) and four screenshots in `images/phoneScreenshots/`.
+`changelogs/<versionCode>.txt` (900, 901, 902, 1000, 1001, 1100, 1101, 10000, 10001, 10002, 10003, 10004), `images/icon.png` (512 px) and four screenshots in `images/phoneScreenshots/`.
 F-Droid requires `en-US`; `de-DE` is extra. Descriptions use only the HTML tags F-Droid allows.
 
 **What F-Droid checks**: free licence (GPL-3.0-or-later), only free dependencies and tools (no Google Play
@@ -294,9 +294,9 @@ Repo: https://github.com/Remph/urlaubsplaner.git
 Binaries: https://github.com/Remph/urlaubsplaner/releases/download/v%v/urlaubsplaner-%v.apk
 
 Builds:
-  - versionName: 1.0.3
-    versionCode: 10003
-    commit: e23dac1ff8132a841b3cbd0d15bb8827fe54ede8
+  - versionName: 1.0.4
+    versionCode: 10004
+    commit: <full hash of the commit tagged v1.0.4>
     subdir: app
     gradle:
       - yes
@@ -305,8 +305,8 @@ AllowedAPKSigningKeys: 036ecb17e538a1cabf1291396e757df1476b8c440d872928e2b6e7abd
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.3
-CurrentVersionCode: 10003
+CurrentVersion: 1.0.4
+CurrentVersionCode: 10004
 ```
 
 Put in the newest version at the time of the merge request; `commit` is the full hash of the tagged
