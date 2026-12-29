@@ -119,7 +119,7 @@ backup: [docs/privacy.md](docs/privacy.md).
   background in [docs/data-sources.md](docs/data-sources.md). Please check important dates with
   your state's ministry of education: the app is not an official source.
 
-## Use of AI
+### Use of AI
 Most of the code was written with an LLM (Claude).
 I decide what gets built, read and review the source, 
 test the app on my own devices and can change the code myself.
