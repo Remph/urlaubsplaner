@@ -119,6 +119,10 @@ fun AboutPage(
             stringResource(R.string.about_libraries_title),
             stringResource(R.string.about_libraries_body),
         )
+        Section(
+            stringResource(R.string.about_icons_title),
+            stringResource(R.string.about_icons_body),
+        )
         Text(
             stringResource(R.string.about_texts_title),
             style = MaterialTheme.typography.titleSmall,

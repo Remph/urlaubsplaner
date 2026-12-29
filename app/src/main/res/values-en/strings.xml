@@ -360,6 +360,9 @@
     <string name="about_data_credit">Contains information from OpenHolidays API (https://www.openholidaysapi.org), which is made available here under the Open Database License (ODbL).</string>
     <string name="about_libraries_title">Libraries</string>
     <string name="about_libraries_body">AndroidX (Compose, Room, Glance and more), Kotlin and kotlinx are under the Apache License 2.0. The widget includes Protocol Buffers (BSD-3-Clause).</string>
+    <string name="about_icons_title">Icons</string>
+    <!-- Keep the names, the titles of the drawings, the link and "changed": CC BY 3.0 asks for them. -->
+    <string name="about_icons_body">App icon: “umbrella” by Lorc and “beach-ball” by Delapouite, both from game-icons.net, changed for the app, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Under the Apache License 2.0: the shortcut icons (Material Design Icons by Pictogrammers) and the icons inside the app (Material Icons by Google).</string>
     <string name="about_texts_title">Licence texts</string>
     <string name="about_text_gpl">GPL-3.0 (this app)</string>
     <string name="about_text_apache">Apache License 2.0</string>

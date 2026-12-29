@@ -75,6 +75,33 @@ class AboutPageTest {
         compose.onNodeWithText(SchoolHolidayData.CREDIT).performScrollTo().assertIsDisplayed()
     }
 
+    private fun assertIconCredit() {
+        val credit =
+            ApplicationProvider.getApplicationContext<Context>().getString(
+                R.string.about_icons_body,
+            )
+
+        listOf(
+            "umbrella",
+            "Lorc",
+            "beach-ball",
+            "Delapouite",
+            "game-icons.net",
+            "CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)",
+            "Pictogrammers",
+        ).forEach { assertTrue(it, it in credit) }
+        show()
+        compose.onNodeWithText(credit).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `the German page credits the artists of the icons`() = assertIconCredit()
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `the English page credits the artists of the icons`() = assertIconCredit()
+
     @Test
     @Config(qualifiers = "en")
     fun `English page shows the same facts`() {
