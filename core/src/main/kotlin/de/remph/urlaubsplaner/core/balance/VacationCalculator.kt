@@ -202,8 +202,9 @@ class VacationCalculator(
      * very year. A Verfall day in the year after is too far away to warn about.
      *
      * When that later year comes, the days stand in the entry of the year before, so [previous] is
-     * asked too. By then they are part of [current]'s Resturlaub: never more than is open there, and
-     * marked days of either year use them up. Of two Verfall days the nearer one counts.
+     * asked too. By then they are part of [current]'s Resturlaub: never more than was taken over, and
+     * lost with the rest when [current]'s own Verfall day is the earlier one. Marked days of either
+     * year use them up, but only those up to the Verfall day. Of two Verfall days the nearer counts.
      */
     fun carryOverWarning(
         current: YearEntitlement,
@@ -211,16 +212,16 @@ class VacationCalculator(
         marks: Map<LocalDate, DayMark>,
     ): CarryOverWarning? {
         val today = LocalDate.now(clock)
-        val open = balance(current, marks).carryOverOpen
-        val own = CarryOverWarning(open, current.carryOverExpiryDate)
+        val own =
+            CarryOverWarning(balance(current, marks).carryOverOpen, current.carryOverExpiryDate)
         val older =
-            previous?.let {
+            previous?.takeIf { it.carryOverExpiryDate < own.expiry }?.let {
                 val expiry = it.carryOverExpiryDate
-                var left = balance(it, marks).carryOverOpen
+                var left = minOf(balance(it, marks).carryOverOpen, current.carryOver)
                 for ((date, mark) in marks) {
                     if (date.year == current.year && date <= expiry) left -= cost(date, mark)
                 }
-                CarryOverWarning(minOf(left, open), expiry)
+                CarryOverWarning(left, expiry)
             }
         return listOfNotNull(own, older)
             .filter {

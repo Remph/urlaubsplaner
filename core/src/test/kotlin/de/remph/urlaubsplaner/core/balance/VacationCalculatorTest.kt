@@ -542,6 +542,26 @@ class VacationCalculatorTest {
     }
 
     @Test
+    fun `days planned after the older Verfall day do not hide the warning`() {
+        // The whole summer is planned, but it cannot use the 9 days that are lost in March.
+        val summer = calculator(d(1, 1, 2027)).costlyDays(d(6, 1, 2027), d(7, 31, 2027)).take(37)
+        val marks = full(d(1, 11, 2027), *summer.toTypedArray())
+
+        assertEquals(
+            CarryOverWarning(VacationDays.of(8), d(3, 31, 2027)),
+            calculator(d(1, 1, 2027)).carryOverWarning(year2027(37), late2026, marks),
+        )
+    }
+
+    @Test
+    fun `days already lost by this year's own Verfall day give no later warning`() {
+        val current = year2027(12).copy(carryOverExpiryYears = 0)
+        val previous = late2026.copy(carryOverExpiry = MonthDay.of(6, 30))
+
+        assertNull(calculator(d(4, 1, 2027)).carryOverWarning(current, previous, emptyMap()))
+    }
+
+    @Test
     fun `of two Verfall days in one year the nearer one is named first`() {
         val summer =
             YearEntitlement(
