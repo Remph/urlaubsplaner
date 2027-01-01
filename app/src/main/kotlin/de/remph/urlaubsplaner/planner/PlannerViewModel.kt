@@ -10,6 +10,7 @@ import de.remph.urlaubsplaner.core.backup.BackupReminder
 import de.remph.urlaubsplaner.core.balance.DayMark
 import de.remph.urlaubsplaner.core.balance.MarkedDays
 import de.remph.urlaubsplaner.core.balance.VacationCalculator
+import de.remph.urlaubsplaner.core.balance.YearEntitlement
 import de.remph.urlaubsplaner.core.bridge.BridgeFinder
 import de.remph.urlaubsplaner.core.holidays.PublicHolidays
 import de.remph.urlaubsplaner.core.schoolholidays.SchoolHolidayData
@@ -281,6 +282,11 @@ class PlannerViewModel(
         }
     }
 
+    /** Stores [entitlement], the offer the overview showed ([YearView.takeOver]), as it was shown. */
+    fun takeOver(entitlement: YearEntitlement) {
+        viewModelScope.launch { repository.saveEntitlement(entitlement) }
+    }
+
     private val lastRemoved = MutableStateFlow<MarkedDays?>(null)
 
     /**
@@ -334,12 +340,13 @@ class PlannerViewModel(
         combine(
             repository.observeSettings(),
             repository.observeEntitlement(year),
+            repository.observeEntitlement(year - 1),
             repository.observeMarkedDays(
-                LocalDate.of(year - 1, 12, 1),
+                LocalDate.of(year - 1, 1, 1),
                 LocalDate.of(year + 1, 12, 31),
             ),
             today,
-        ) { settings, entitlement, marked, now ->
+        ) { settings, entitlement, previous, marked, now ->
             val check = settings.publicHolidayCheck()
             YearView(
                 year = year,
@@ -351,6 +358,7 @@ class PlannerViewModel(
                 calculator = check?.let { VacationCalculator(clock, settings.schedule, it) },
                 schoolData = schoolHolidays.value,
                 bridgeFinder = check?.let { BridgeFinder(clock, settings.schedule, it) },
+                previous = previous,
             )
         }.flowOn(Dispatchers.Default)
 }

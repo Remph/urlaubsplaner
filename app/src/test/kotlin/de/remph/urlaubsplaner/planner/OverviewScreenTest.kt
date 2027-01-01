@@ -25,9 +25,11 @@ import de.remph.urlaubsplaner.core.balance.YearEntitlement
 import de.remph.urlaubsplaner.core.holidays.Bundesland
 import de.remph.urlaubsplaner.core.settings.UserSettings
 import de.remph.urlaubsplaner.ui.LocalCompositionProbe
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -55,13 +57,14 @@ class OverviewScreenTest {
 
     private val shown = mutableListOf<LocalDate>()
     private var backupOpened = 0
+    private var settingsOpened = 0
 
     private fun show(waitFor: String) {
         compose.setContent {
             OverviewScreen(
                 fixture.viewModel(),
                 PaddingValues(),
-                onOpenSettings = {},
+                onOpenSettings = { settingsOpened++ },
                 onOpenBackup = { backupOpened++ },
                 onOpenMonth = {},
                 onShowDate = { shown += it },
@@ -425,5 +428,99 @@ class OverviewScreenTest {
         show("Nächster Feiertag")
 
         compose.onNodeWithText("26.03.2027, morgen").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `Resturlaub that expires next year shows no warning`() {
+        runBlocking {
+            fixture.repository.saveSettings(UserSettings(land = Bundesland.NORDRHEIN_WESTFALEN))
+            fixture.repository.saveEntitlement(
+                YearEntitlement(
+                    2027,
+                    VacationDays.of(30),
+                    VacationDays.of(9),
+                    carryOverExpiryYears = 1,
+                ),
+            )
+        }
+        show("2027: Tage übrig")
+
+        compose.onAllNodesWithText("39").assertCountEquals(2)
+        compose.onNodeWithText("verfallen am", substring = true).assertDoesNotExist()
+    }
+
+    /** New Year's Day 2027: 30 days in 2026 with [used] of them taken, nothing entered for 2027. */
+    private fun newYear(used: Int) {
+        fixture.close()
+        fixture = PlannerFixture(today = "2027-01-01")
+        runBlocking {
+            fixture.repository.saveSettings(UserSettings(land = Bundesland.NORDRHEIN_WESTFALEN))
+            fixture.repository.saveEntitlement(
+                YearEntitlement(2026, VacationDays.of(30), carryOverExpiryYears = 1),
+            )
+            fixture.repository.markAll(
+                generateSequence(fixture.date("2026-07-06")) { it.plusDays(1) }
+                    .filter { it.dayOfWeek.value <= 5 }
+                    .take(used)
+                    .toList(),
+                DayMark.FULL,
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `a new year takes over the days and the unused rest with one tap`() {
+        newYear(used = 21)
+        show("Für 2027 sind noch keine Urlaubstage eingetragen.")
+
+        compose.onNode(hasText("Urlaubstage") and hasText("30")).assertIsDisplayed()
+        compose
+            .onNode(
+                hasText("Resturlaub aus 2026") and hasText("verfällt am 31.03.2028") and
+                    hasText("9"),
+            ).assertIsDisplayed()
+        compose
+            .onNodeWithText("Aus 2026 übernehmen")
+            .performScrollTo()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("2027: Tage übrig").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onAllNodesWithText("39").assertCountEquals(2)
+        assertEquals(
+            YearEntitlement(
+                2027,
+                VacationDays.of(30),
+                VacationDays.of(9),
+                carryOverExpiryYears = 1,
+            ),
+            runBlocking { fixture.repository.observeEntitlement(2027).first() },
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `a new year after a used-up one offers only the days, in English`() {
+        newYear(used = 30)
+        show("No vacation days are entered for 2027 yet.")
+
+        compose.onNodeWithText("Take over from 2026").assertIsDisplayed()
+        compose.onNodeWithText("Carried over", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `the days of a new year can still be typed in`() {
+        newYear(used = 21)
+        show("Selbst eintragen")
+
+        compose.onNodeWithText("Selbst eintragen").performScrollTo().performClick()
+
+        assertEquals(1, settingsOpened)
+        assertNull(runBlocking { fixture.repository.observeEntitlement(2027).first() })
     }
 }

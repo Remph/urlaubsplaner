@@ -61,6 +61,12 @@ data class VacationBalance(
     val carryOverOpen: VacationDays get() = carryOver - carryOverUsed - carryOverLost
 }
 
+/** Resturlaub that is still unused and lost after [expiry], a day of the current year. */
+data class CarryOverWarning(
+    val days: VacationDays,
+    val expiry: LocalDate,
+)
+
 /**
  * Marked days in a row, from the first to the last marked day, and what they cost together.
  * Free days between them (a weekend) are inside, free days around them are not.
@@ -189,5 +195,36 @@ class VacationCalculator(
             planned = planned,
             remaining = entitlement.days + entitlement.carryOver - carryOverLost - taken - planned,
         )
+    }
+
+    /**
+     * The Resturlaub to warn about while [current]'s year runs: still open and lost within this
+     * very year. A Verfall day in the year after is too far away to warn about.
+     *
+     * When that later year comes, the days stand in the entry of the year before, so [previous] is
+     * asked too. By then they are part of [current]'s Resturlaub: never more than is open there, and
+     * marked days of either year use them up. Of two Verfall days the nearer one counts.
+     */
+    fun carryOverWarning(
+        current: YearEntitlement,
+        previous: YearEntitlement?,
+        marks: Map<LocalDate, DayMark>,
+    ): CarryOverWarning? {
+        val today = LocalDate.now(clock)
+        val open = balance(current, marks).carryOverOpen
+        val own = CarryOverWarning(open, current.carryOverExpiryDate)
+        val older =
+            previous?.let {
+                val expiry = it.carryOverExpiryDate
+                var left = balance(it, marks).carryOverOpen
+                for ((date, mark) in marks) {
+                    if (date.year == current.year && date <= expiry) left -= cost(date, mark)
+                }
+                CarryOverWarning(minOf(left, open), expiry)
+            }
+        return listOfNotNull(own, older)
+            .filter {
+                it.days > VacationDays.ZERO && it.expiry.year == today.year && it.expiry >= today
+            }.minByOrNull { it.expiry }
     }
 }

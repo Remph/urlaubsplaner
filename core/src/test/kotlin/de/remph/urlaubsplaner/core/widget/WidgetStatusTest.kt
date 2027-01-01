@@ -3,6 +3,7 @@
 
 package de.remph.urlaubsplaner.core.widget
 
+import de.remph.urlaubsplaner.core.balance.CarryOverWarning
 import de.remph.urlaubsplaner.core.balance.DayMark
 import de.remph.urlaubsplaner.core.balance.VacationDays
 import de.remph.urlaubsplaner.core.balance.YearEntitlement
@@ -200,5 +201,24 @@ class WidgetStatusTest {
         val marks = mapOf(LocalDate.of(2018, 6, 4) to DayMark.FULL)
 
         assertEquals(VacationDays.of(30), ready(marks = marks).balance.remaining)
+    }
+
+    @Test
+    fun `Resturlaub that expires next year warns only once that year has come`() {
+        val late =
+            YearEntitlement(
+                2027,
+                VacationDays.of(30),
+                VacationDays.of(3),
+                carryOverExpiryYears = 1,
+            )
+        val next = late.copy(year = 2028, carryOver = VacationDays.of(33))
+
+        assertNull(ready(entitlements = listOf(late)).carryOverWarning)
+        assertEquals(
+            CarryOverWarning(VacationDays.of(3), LocalDate.of(2028, 3, 31)),
+            ready(entitlements = listOf(late, next), clock = clockOn("2028-01-03"))
+                .carryOverWarning,
+        )
     }
 }
