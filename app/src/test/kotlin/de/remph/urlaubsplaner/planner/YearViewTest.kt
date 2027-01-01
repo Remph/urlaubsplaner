@@ -4,6 +4,7 @@
 package de.remph.urlaubsplaner.planner
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.remph.urlaubsplaner.core.balance.CarryOverWarning
 import de.remph.urlaubsplaner.core.balance.DayMark
 import de.remph.urlaubsplaner.core.balance.MarkStatus
 import de.remph.urlaubsplaner.core.balance.VacationCalculator
@@ -22,6 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.YearMonth
 
 /** What the screens read from a year: the day looks, the balance, the preview and the trips. */
@@ -43,6 +45,7 @@ class YearViewTest {
         entitlement: YearEntitlement? = this.entitlement,
         settings: UserSettings = this.settings,
         granted: Set<LocalDate> = emptySet(),
+        previous: YearEntitlement? = null,
     ) = YearView(
         year = 2027,
         today = fixture.date("2027-03-10"),
@@ -59,6 +62,7 @@ class YearViewTest {
             settings.publicHolidayCheck()?.let {
                 BridgeFinder(fixture.clock, settings.schedule, it)
             },
+        previous = previous,
     )
 
     // Today is 10 March 2027: the 8th is taken, the 15th and the 16th are planned.
@@ -353,5 +357,53 @@ class YearViewTest {
     @Test
     fun `no marks in the future give no next trip`() {
         assertNull(view(marks = mapOf(fixture.date("2027-03-02") to DayMark.FULL)).nextTrip)
+    }
+
+    /** A new year on 10 March 2027, when 25 days from before 2026 run until [expiry] of 2027. */
+    private fun newYear(
+        expiry: MonthDay,
+        expiryYears: Int = 1,
+    ) = view(
+        marks =
+            mapOf(
+                fixture.date("2026-07-06") to DayMark.FULL,
+                fixture.date("2026-07-07") to DayMark.HALF,
+                // Marked in the new year: not part of the offer, so not of its parts either.
+                fixture.date("2027-03-08") to DayMark.FULL,
+            ),
+        entitlement = null,
+        previous =
+            YearEntitlement(2026, VacationDays.of(30), VacationDays.of(25), expiry, expiryYears),
+    )
+
+    @Test
+    fun `the days lost earlier are what the year before left of its own Resturlaub`() {
+        val view = newYear(MonthDay.of(3, 31))
+
+        assertEquals(VacationDays.of(53.5), view.takeOver!!.carryOver)
+        assertEquals(
+            CarryOverWarning(VacationDays.of(23.5), fixture.date("2027-03-31")),
+            view.takeOverEarlier,
+        )
+    }
+
+    @Test
+    fun `days are lost earlier up to and including their Verfall day`() {
+        assertEquals(
+            CarryOverWarning(VacationDays.of(23.5), fixture.date("2027-03-10")),
+            newYear(MonthDay.of(3, 10)).takeOverEarlier,
+        )
+
+        val after = newYear(MonthDay.of(3, 9))
+        assertNull(after.takeOverEarlier)
+        assertEquals(VacationDays.of(30), after.takeOver!!.carryOver)
+    }
+
+    @Test
+    fun `nothing is lost earlier when the Resturlaub expires in its own year`() {
+        val view = newYear(MonthDay.of(3, 31), expiryYears = 0)
+
+        assertNull(view.takeOverEarlier)
+        assertEquals(fixture.date("2027-03-31"), view.takeOver!!.carryOverExpiryDate)
     }
 }
