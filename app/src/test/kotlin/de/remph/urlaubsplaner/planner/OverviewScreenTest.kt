@@ -523,4 +523,72 @@ class OverviewScreenTest {
         assertEquals(1, settingsOpened)
         assertNull(runBlocking { fixture.repository.observeEntitlement(2027).first() })
     }
+
+    /** January 2028: of 2027, [carryOver] older days run until March 2028 and [used] were taken. */
+    private fun secondNewYear(
+        carryOver: Int,
+        used: Int,
+    ) {
+        fixture.close()
+        fixture = PlannerFixture(today = "2028-01-03")
+        runBlocking {
+            fixture.repository.saveSettings(UserSettings(land = Bundesland.NORDRHEIN_WESTFALEN))
+            fixture.repository.saveEntitlement(
+                YearEntitlement(
+                    2027,
+                    VacationDays.of(30),
+                    VacationDays.of(carryOver),
+                    carryOverExpiryYears = 1,
+                ),
+            )
+            fixture.repository.markAll(
+                generateSequence(fixture.date("2027-07-05")) { it.plusDays(1) }
+                    .filter { it.dayOfWeek.value <= 5 }
+                    .take(used)
+                    .toList(),
+                DayMark.FULL,
+            )
+            // A day in the new year is not part of the offer yet.
+            fixture.repository.markAll(listOf(fixture.date("2028-02-02")), DayMark.FULL)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `the offer names both dates when some of the rest is lost earlier`() {
+        secondNewYear(carryOver = 9, used = 8)
+        show("Resturlaub aus 2027")
+
+        compose
+            .onNodeWithText("1 Tag verfällt am 31.03.2028\n30 Tage verfallen am 31.03.2029")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `the offer names only the earlier date when nothing else is left`() {
+        secondNewYear(carryOver = 30, used = 0)
+        runBlocking {
+            fixture.repository.saveEntitlement(
+                YearEntitlement(
+                    2027,
+                    VacationDays.ZERO,
+                    VacationDays.of(3),
+                    carryOverExpiryYears = 1,
+                ),
+            )
+        }
+        show("Carried over from 2027")
+
+        compose.onNodeWithText("expires on Mar 31, 2028").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `the offer names one date when the older days are used up`() {
+        secondNewYear(carryOver = 9, used = 9)
+        show("Resturlaub aus 2027")
+
+        compose.onNodeWithText("verfällt am 31.03.2029").assertIsDisplayed()
+    }
 }

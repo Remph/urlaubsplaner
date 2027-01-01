@@ -301,7 +301,8 @@ and PR C (Brückentage).
   next public holiday, and the year grid (12 rows, 31 columns; a tap opens that month).
   Without a Land or without the year's numbers it points to the settings instead of zeros. When
   the year before has numbers, a card offers them (`YearView.takeOver`): its days, plus what is left
-  of it as Resturlaub whatever `suggestCarryOver` says, stored with one tap as shown.
+  of it as Resturlaub whatever `suggestCarryOver` says, stored with one tap as shown. Days the year
+  before had itself taken over keep their own date there (`takeOverEarlier`): the card names both.
 - Kalender: month grid (Monday first) or the year grid. Gold = Feiertag, solid teal = taken,
   outlined teal = planned, lilac band = school holidays; half days carry a "½". Holiday and
   school colours are fixed (not from the wallpaper), taken follows the theme. Under the month the

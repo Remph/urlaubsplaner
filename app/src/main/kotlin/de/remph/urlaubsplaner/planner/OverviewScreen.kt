@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.remph.urlaubsplaner.R
 import de.remph.urlaubsplaner.core.backup.BackupHint
+import de.remph.urlaubsplaner.core.balance.CarryOverWarning
 import de.remph.urlaubsplaner.core.balance.VacationDays
 import de.remph.urlaubsplaner.core.balance.YearEntitlement
 import de.remph.urlaubsplaner.ui.Card
@@ -111,7 +112,12 @@ fun OverviewScreen(
                         onOpenSettings,
                     )
                 } else {
-                    NewYear(offer, { viewModel.takeOver(offer) }, onOpenSettings)
+                    NewYear(
+                        offer,
+                        shown.takeOverEarlier,
+                        { viewModel.takeOver(offer) },
+                        onOpenSettings,
+                    )
                 }
                 BackupHintLine(viewModel, onOpenBackup)
             }
@@ -130,6 +136,7 @@ fun OverviewScreen(
 @Composable
 private fun NewYear(
     offer: YearEntitlement,
+    earlier: CarryOverWarning?,
     onTakeOver: () -> Unit,
     onEnter: () -> Unit,
 ) {
@@ -145,10 +152,7 @@ private fun NewYear(
             OfferRow(
                 stringResource(R.string.take_over_carry_over, from),
                 offer.carryOver.text(locale),
-                stringResource(
-                    R.string.take_over_expiry,
-                    offer.carryOverExpiryDate.mediumText(locale),
-                ),
+                expiryText(offer, earlier, locale),
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -160,6 +164,29 @@ private fun NewYear(
             }
         }
     }
+}
+
+/** When the Resturlaub of [offer] is lost: one date, or a line for each of two. */
+@Composable
+private fun expiryText(
+    offer: YearEntitlement,
+    earlier: CarryOverWarning?,
+    locale: Locale,
+): String {
+    val later = offer.carryOverExpiryDate.mediumText(locale)
+    if (earlier == null) return stringResource(R.string.take_over_expiry, later)
+    val rest = offer.carryOver - earlier.days
+    val first = earlier.expiry.mediumText(locale)
+    if (rest <= VacationDays.ZERO) return stringResource(R.string.take_over_expiry, first)
+    return listOf(earlier.days to first, rest to later)
+        .map { (days, date) ->
+            pluralStringResource(
+                R.plurals.take_over_part_expiry,
+                days.pluralQuantity(),
+                days.text(locale),
+                date,
+            )
+        }.joinToString("\n")
 }
 
 @Composable

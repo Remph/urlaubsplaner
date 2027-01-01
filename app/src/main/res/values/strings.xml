@@ -185,6 +185,10 @@
     <string name="take_over_days">Urlaubstage</string>
     <string name="take_over_carry_over">Resturlaub aus %1$d</string>
     <string name="take_over_expiry">verfällt am %1$s</string>
+    <plurals name="take_over_part_expiry">
+        <item quantity="one">%1$s Tag verfällt am %2$s</item>
+        <item quantity="other">%1$s Tage verfallen am %2$s</item>
+    </plurals>
     <string name="take_over" tools:ignore="PluralsCandidate">Aus %1$d übernehmen</string>
     <string name="take_over_enter">Selbst eintragen</string>
     <string name="days_left_label">%1$d: Tage übrig</string>
