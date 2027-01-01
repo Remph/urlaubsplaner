@@ -18,8 +18,13 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.remph.urlaubsplaner.appearance.AppearanceStore
+import de.remph.urlaubsplaner.core.balance.VacationDays
+import de.remph.urlaubsplaner.core.balance.YearEntitlement
+import de.remph.urlaubsplaner.core.holidays.Bundesland
+import de.remph.urlaubsplaner.core.settings.UserSettings
 import de.remph.urlaubsplaner.planner.PlannerFixture
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -232,4 +237,39 @@ class LargeFontTest {
     @Config(qualifiers = "de-w320dp-h568dp-xxhdpi")
     fun `the bottom bar labels keep room to the tab edges on a small screen at 150 percent`() =
         assertBottomBarLabelsHaveRoom(320f, 1.5f)
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h800dp-xxhdpi")
+    fun `the offer of a new year is whole at a 200 percent font`() {
+        runBlocking {
+            fixture.repository.saveSettings(UserSettings(land = Bundesland.NORDRHEIN_WESTFALEN))
+            fixture.repository.saveEntitlement(
+                YearEntitlement(2026, VacationDays.ofHalves(61), carryOverExpiryYears = 1),
+            )
+        }
+        app(2f)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Aus 2026 übernehmen").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        for (text in listOf(
+            "Urlaubstage",
+            "Resturlaub aus 2026",
+            "verfällt am 31.03.2028",
+            "Aus 2026 übernehmen",
+            "Selbst eintragen",
+        )) {
+            val layout = layoutOf(text)
+            // Not didOverflowWidth: it also says so for a short text in a wide slot.
+            for (line in 0 until layout.lineCount) {
+                val width = layout.getLineRight(line) - layout.getLineLeft(line)
+                assertTrue("$text is cut", width <= layout.size.width + 1)
+                val end = layout.getLineEnd(line)
+                assertTrue("$text breaks in a word", end == text.length || text[end - 1] == ' ')
+            }
+            assertFalse("$text is cut at the bottom", layout.didOverflowHeight)
+        }
+        // The same amount twice: nothing of 2026 was used.
+        for (layout in layoutsOf("30,5")) assertEquals(1, layout.lineCount)
+    }
 }

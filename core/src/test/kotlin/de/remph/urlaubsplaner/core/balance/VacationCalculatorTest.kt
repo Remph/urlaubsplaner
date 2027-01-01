@@ -8,6 +8,7 @@ import de.remph.urlaubsplaner.core.holidays.PublicHolidays
 import de.remph.urlaubsplaner.core.holidays.RegionalExtra
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -485,5 +486,98 @@ class VacationCalculatorTest {
         assertTrue(d(6, 15) in trip)
         assertTrue(d(6, 19) in trip)
         assertFalse(d(6, 20) in trip)
+    }
+
+    // --- the warning about Resturlaub that is lost ---
+
+    // 2026: 9 Resturlaub that may be used until 31 March 2027.
+    private val late2026 =
+        YearEntitlement(2026, VacationDays.of(30), VacationDays.of(9), carryOverExpiryYears = 1)
+
+    private fun year2027(carryOver: Int) =
+        YearEntitlement(
+            2027,
+            VacationDays.of(30),
+            VacationDays.of(carryOver),
+            carryOverExpiryYears = 1,
+        )
+
+    @Test
+    fun `Resturlaub that is lost this year gives a warning up to its last day`() {
+        val year = year2026(carryOver = 3)
+        val warning = CarryOverWarning(VacationDays.of(3), d(3, 31))
+
+        assertEquals(warning, calculator(d(1, 1)).carryOverWarning(year, null, emptyMap()))
+        assertEquals(warning, calculator(d(3, 31)).carryOverWarning(year, null, emptyMap()))
+        assertNull(calculator(d(4, 1)).carryOverWarning(year, null, emptyMap()))
+    }
+
+    @Test
+    fun `Resturlaub that is lost next year gives no warning yet`() {
+        assertNull(calculator(d(1, 1)).carryOverWarning(late2026, null, emptyMap()))
+        assertNull(calculator(d(12, 31)).carryOverWarning(late2026, null, emptyMap()))
+    }
+
+    @Test
+    fun `the warning comes in the year after, from the entry of the year before`() {
+        // 2 of the 9 were used in 2026 and 1 in January 2027; the day in April is too late.
+        val marks = full(d(6, 15), d(6, 16), d(1, 11, 2027), d(4, 5, 2027))
+
+        assertEquals(
+            CarryOverWarning(VacationDays.of(6), d(3, 31, 2027)),
+            calculator(d(1, 1, 2027)).carryOverWarning(year2027(37), late2026, marks),
+        )
+        assertNull(calculator(d(4, 1, 2027)).carryOverWarning(year2027(37), late2026, marks))
+    }
+
+    @Test
+    fun `the year after never warns about more than it took over`() {
+        val first = calculator(d(1, 1, 2027))
+
+        assertEquals(
+            VacationDays.of(4),
+            first.carryOverWarning(year2027(4), late2026, emptyMap())?.days,
+        )
+        assertNull(first.carryOverWarning(year2027(0), late2026, emptyMap()))
+    }
+
+    @Test
+    fun `days planned after the older Verfall day do not hide the warning`() {
+        // The whole summer is planned, but it cannot use the 9 days that are lost in March.
+        val summer = calculator(d(1, 1, 2027)).costlyDays(d(6, 1, 2027), d(7, 31, 2027)).take(37)
+        val marks = full(d(1, 11, 2027), *summer.toTypedArray())
+
+        assertEquals(
+            CarryOverWarning(VacationDays.of(8), d(3, 31, 2027)),
+            calculator(d(1, 1, 2027)).carryOverWarning(year2027(37), late2026, marks),
+        )
+    }
+
+    @Test
+    fun `days already lost by this year's own Verfall day give no later warning`() {
+        val current = year2027(12).copy(carryOverExpiryYears = 0)
+        val previous = late2026.copy(carryOverExpiry = MonthDay.of(6, 30))
+
+        assertNull(calculator(d(4, 1, 2027)).carryOverWarning(current, previous, emptyMap()))
+    }
+
+    @Test
+    fun `of two Verfall days in one year the nearer one is named first`() {
+        val summer =
+            YearEntitlement(
+                2027,
+                VacationDays.of(30),
+                VacationDays.of(20),
+                MonthDay.of(6, 30),
+            )
+
+        assertEquals(
+            CarryOverWarning(VacationDays.of(9), d(3, 31, 2027)),
+            calculator(d(1, 1, 2027)).carryOverWarning(summer, late2026, emptyMap()),
+        )
+        assertEquals(
+            CarryOverWarning(VacationDays.of(20), d(6, 30, 2027)),
+            calculator(d(4, 1, 2027)).carryOverWarning(summer, late2026, emptyMap()),
+        )
     }
 }

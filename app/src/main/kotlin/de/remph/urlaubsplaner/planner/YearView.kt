@@ -3,7 +3,9 @@
 
 package de.remph.urlaubsplaner.planner
 
+import de.remph.urlaubsplaner.core.balance.CarryOverWarning
 import de.remph.urlaubsplaner.core.balance.DayMark
+import de.remph.urlaubsplaner.core.balance.EntitlementSuggestion
 import de.remph.urlaubsplaner.core.balance.MarkStatus
 import de.remph.urlaubsplaner.core.balance.MarkedDays
 import de.remph.urlaubsplaner.core.balance.Trip
@@ -35,13 +37,18 @@ class YearView(
     val today: LocalDate,
     val settings: UserSettings,
     val entitlement: YearEntitlement?,
-    /** Marks from the December before to the December after, so trips over New Year work. */
+    /**
+     * Marks from the January before to the December after: trips over New Year and what is left of
+     * the year before need them.
+     */
     val marks: Map<LocalDate, DayMark>,
     /** The marked days the employer has granted, as stored; [grantedOn] and [status] apply the setting. */
     private val granted: Set<LocalDate> = emptySet(),
     private val calculator: VacationCalculator?,
     private val schoolData: SchoolHolidayData,
     private val bridgeFinder: BridgeFinder? = null,
+    /** The numbers of the year before, null when none were entered. */
+    private val previous: YearEntitlement? = null,
 ) {
     val hasLand: Boolean get() = settings.land != null
 
@@ -56,6 +63,30 @@ class YearView(
             entitlement != null
         ) {
             calculator.balance(entitlement, marks)
+        } else {
+            null
+        }
+
+    /** Resturlaub that is lost later this year if it is not used. */
+    val carryOverWarning: CarryOverWarning? =
+        if (calculator != null && entitlement != null) {
+            calculator.carryOverWarning(entitlement, previous, marks)
+        } else {
+            null
+        }
+
+    /**
+     * What this year starts with when the year before is taken over: its days, and what is left of
+     * it as Resturlaub. Null once the year has its own numbers, or without a year before.
+     */
+    val takeOver: YearEntitlement? =
+        if (calculator != null && entitlement == null && previous != null) {
+            EntitlementSuggestion.forYear(
+                year,
+                previous,
+                calculator.balance(previous, marks),
+                carryOverUnused = true,
+            )
         } else {
             null
         }

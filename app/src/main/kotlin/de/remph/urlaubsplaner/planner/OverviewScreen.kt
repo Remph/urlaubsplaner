@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -54,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -62,6 +64,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.remph.urlaubsplaner.R
 import de.remph.urlaubsplaner.core.backup.BackupHint
 import de.remph.urlaubsplaner.core.balance.VacationDays
+import de.remph.urlaubsplaner.core.balance.YearEntitlement
 import de.remph.urlaubsplaner.ui.Card
 import de.remph.urlaubsplaner.ui.EmptyState
 import de.remph.urlaubsplaner.ui.LocalCompositionProbe
@@ -100,11 +103,16 @@ fun OverviewScreen(
             }
 
             shown.balance == null -> {
-                EmptyState(
-                    stringResource(R.string.overview_no_entitlement, shown.year),
-                    R.string.enter_vacation_days,
-                    onOpenSettings,
-                )
+                val offer = shown.takeOver
+                if (offer == null) {
+                    EmptyState(
+                        stringResource(R.string.overview_no_entitlement, shown.year),
+                        R.string.enter_vacation_days,
+                        onOpenSettings,
+                    )
+                } else {
+                    NewYear(offer, { viewModel.takeOver(offer) }, onOpenSettings)
+                }
                 BackupHintLine(viewModel, onOpenBackup)
             }
 
@@ -112,6 +120,70 @@ fun OverviewScreen(
                 Status(shown, viewModel, onOpenBackup, onOpenMonth, onShowDate)
             }
         }
+    }
+}
+
+/**
+ * A year without numbers, when the year before has some: what would be taken over, one button that
+ * does it, and the way to the form for an employer whose figures differ.
+ */
+@Composable
+private fun NewYear(
+    offer: YearEntitlement,
+    onTakeOver: () -> Unit,
+    onEnter: () -> Unit,
+) {
+    val locale = currentLocale()
+    val from = offer.year - 1
+    Text(
+        stringResource(R.string.overview_no_entitlement, offer.year),
+        style = MaterialTheme.typography.bodyLarge,
+    )
+    Card {
+        OfferRow(stringResource(R.string.take_over_days), offer.days.text(locale))
+        if (offer.carryOver > VacationDays.ZERO) {
+            OfferRow(
+                stringResource(R.string.take_over_carry_over, from),
+                offer.carryOver.text(locale),
+                stringResource(
+                    R.string.take_over_expiry,
+                    offer.carryOverExpiryDate.mediumText(locale),
+                ),
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Button(onTakeOver, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.take_over, from), textAlign = TextAlign.Center)
+            }
+            TextButton(onEnter, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.take_over_enter))
+            }
+        }
+    }
+}
+
+@Composable
+private fun OfferRow(
+    label: String,
+    value: String,
+    support: String? = null,
+) {
+    Row(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (support != null) {
+                Text(
+                    support,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Text(value, style = MaterialTheme.typography.headlineSmall)
     }
 }
 
@@ -182,11 +254,10 @@ private fun Status(
         )
     }
 
-    val open = balance.carryOverOpen
-    if (open > VacationDays.ZERO && !view.today.isAfter(balance.carryOverExpiry)) {
+    view.carryOverWarning?.let {
         CarryOverWarning(
-            open,
-            balance.carryOverExpiry.mediumText(locale),
+            it.days,
+            it.expiry.mediumText(locale),
             locale,
             Modifier.riseIn(intro, 2),
         )

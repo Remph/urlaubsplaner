@@ -3,6 +3,7 @@
 
 package de.remph.urlaubsplaner.core.widget
 
+import de.remph.urlaubsplaner.core.balance.CarryOverWarning
 import de.remph.urlaubsplaner.core.balance.DayMark
 import de.remph.urlaubsplaner.core.balance.Trip
 import de.remph.urlaubsplaner.core.balance.VacationBalance
@@ -33,17 +34,12 @@ sealed interface WidgetStatus {
         val nextTrip: Trip?,
         /** Today lies inside [nextTrip]. */
         val onTrip: Boolean,
-        /** Resturlaub that is still unused, set only until its Verfall day (included). */
+        /** See [VacationCalculator.carryOverWarning]. */
         val carryOverWarning: CarryOverWarning?,
     ) : WidgetStatus {
         /** Entitlement plus Resturlaub: what the year offered in all. */
         val total: VacationDays get() = balance.entitlement + balance.carryOver
     }
-
-    data class CarryOverWarning(
-        val days: VacationDays,
-        val expiry: LocalDate,
-    )
 
     companion object {
         fun of(
@@ -60,18 +56,17 @@ sealed interface WidgetStatus {
             val calculator = VacationCalculator(clock, settings.schedule, check)
             val balance = calculator.balance(entitlement, marks)
             val trip = calculator.trips(marks).firstOrNull { !it.end.isBefore(today) }
-            val open = balance.carryOverOpen
             return Ready(
                 year = today.year,
                 balance = balance,
                 nextTrip = trip,
                 onTrip = trip != null && today in trip,
                 carryOverWarning =
-                    if (open > VacationDays.ZERO && !today.isAfter(balance.carryOverExpiry)) {
-                        CarryOverWarning(open, balance.carryOverExpiry)
-                    } else {
-                        null
-                    },
+                    calculator.carryOverWarning(
+                        entitlement,
+                        entitlements.firstOrNull { it.year == today.year - 1 },
+                        marks,
+                    ),
             )
         }
     }
