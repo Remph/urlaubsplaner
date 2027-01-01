@@ -91,6 +91,20 @@ class YearView(
             null
         }
 
+    /**
+     * The part of [takeOver]'s Resturlaub that is lost earlier than the rest: days the year before
+     * had itself taken over, with the Verfall day they had there. Days marked in this year are left
+     * out, as they are in [takeOver].
+     */
+    val takeOverEarlier: CarryOverWarning? =
+        if (calculator != null && takeOver != null) {
+            calculator
+                .carryOverWarning(takeOver, previous, marks.filterKeys { it.year < year })
+                ?.takeIf { it.expiry < takeOver.carryOverExpiryDate }
+        } else {
+            null
+        }
+
     val trips: List<Trip> = calculator?.trips(marks).orEmpty()
 
     /** Every Brückentag still to come this year (at most 2 vacation days each), for the calendar. */
